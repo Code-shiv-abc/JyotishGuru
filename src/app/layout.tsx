@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import CustomCursor from "./components/CustomCursor";
 import InstallAppButton from "./components/InstallAppButton";
 import ServiceWorkerRegister, { LanguageProvider } from "./components/ServiceWorkerRegister";
