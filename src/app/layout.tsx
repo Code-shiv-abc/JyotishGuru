@@ -97,6 +97,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Navbar />
           <main className="min-h-screen-dynamic pt-20 flex flex-col">{children}</main>
           <Footer />
+          <MobileBottomNav />
           <InstallAppButton />
         </LanguageProvider>
         <Analytics />
