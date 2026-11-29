@@ -1,90 +1,128 @@
 @import "tailwindcss";
 
-@theme {
-  --font-serif: var(--font-cormorant-garamond), serif;
-  --font-sans: var(--font-outfit), sans-serif;
-
-  --color-mystical-bg: #0D0B1A;
-  --color-mystical-card: #1A1628;
-  --color-mystical-gold: #C9A84C;
-  --color-mystical-text: #E8E4F0;
-  --color-mystical-purple: #7e22ce;
-}
-
 :root {
-  --background: var(--color-mystical-bg);
-  --foreground: var(--color-mystical-text);
-
-  /* Dynamic viewport height for perfect mobile rendering */
-  --vh: 100vh;
+  /* JyotishGuru Bespoke Brand System — Ayodhya Vedic Obsidian & Antique Brass */
+  --jg-obsidian: #0b0a08;
+  --jg-stone: #16130f;
+  --jg-surface: #1b1712;
+  --jg-ivory: #f4ede2;
+  --jg-brass: #c89b3c;
+  --jg-brass-light: #e6c97a;
+  --jg-saffron: #c2592b;
+  --jg-border: rgba(200, 155, 60, 0.26);
 }
 
-/* Ensure svh is used where supported */
-@supports (height: 100dvh) {
-  :root {
-    --vh: 100dvh;
-  }
+@theme inline {
+  --font-sans: var(--font-outfit), var(--font-noto-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant-garamond), var(--font-noto-devanagari), ui-serif, Georgia, serif;
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--jg-obsidian);
+  color: var(--jg-ivory);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--jg-obsidian);
+  color: var(--jg-ivory);
+  background-image: radial-gradient(circle at 50% 0%, rgba(200, 155, 60, 0.08), transparent 55%);
   overflow-x: hidden;
-  /* Premium text rendering */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom Text Selection */
-::selection {
-  background-color: var(--color-mystical-gold);
-  color: var(--color-mystical-bg);
+/* Required App Utilities (Preserved & Upgraded to Bespoke Obsidian/Brass) */
+.min-h-screen-dynamic {
+  min-height: 100dvh;
 }
 
-/* Premium Scrollbar (Desktop Only) */
-@media (pointer: fine) {
-  ::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--color-mystical-bg);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: rgba(201, 168, 76, 0.3);
-    border-radius: 10px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(201, 168, 76, 0.6);
-  }
+.glass-panel {
+  background: linear-gradient(145deg, rgba(27, 23, 18, 0.86), rgba(11, 10, 8, 0.92));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--jg-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
-/* Base utility classes for high-end feel */
-@layer utilities {
-  .glass-panel {
-    @apply bg-[#1A1628]/60 backdrop-blur-md border border-[#C9A84C]/20 shadow-[0_4px_30px_rgba(0,0,0,0.1)];
+.text-gold-gradient {
+  background: linear-gradient(135deg, #f3dca2 0%, #c89b3c 52%, #b07d24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Site-Wide Bespoke Palette Harmonization (Replaces Generic Purple with Warm Vedic Obsidian) */
+[class~="bg-[#0D0B1A]"] {
+  background-color: var(--jg-obsidian) !important;
+}
+
+[class~="bg-[#1A1040]"],
+[class~="bg-[#1A1628]"] {
+  background-color: var(--jg-stone) !important;
+}
+
+[class~="bg-[#16112E]"],
+[class~="bg-[#15112A]"] {
+  background-color: var(--jg-surface) !important;
+}
+
+[class~="bg-[#141029]/90"],
+[class~="bg-[#141029]/95"] {
+  background-color: rgba(22, 19, 15, 0.92) !important;
+}
+
+[class~="bg-[#0D0B1A]/95"] {
+  background-color: rgba(11, 10, 8, 0.95) !important;
+}
+
+[class~="bg-[#0D0B1A]/80"],
+[class~="bg-[#0D0B1A]/75"] {
+  background-color: rgba(11, 10, 8, 0.8) !important;
+}
+
+[class~="from-[#1A1040]"],
+[class~="from-[#1A1338]"] {
+  --tw-gradient-from: #1d1812 !important;
+}
+
+[class~="via-[#140E30]"] {
+  --tw-gradient-via: #14110d !important;
+}
+
+[class~="to-[#0D0B1A]"],
+[class~="to-[#141029]"] {
+  --tw-gradient-to: #0b0a08 !important;
+}
+
+/* Clean Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0a08;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(200, 155, 60, 0.35);
+  border-radius: 9999px;
+}
+
+/* Automatic Sacred Ivory Print / PDF Mode for Kundali & Panchang */
+@media print {
+  html,
+  body,
+  main,
+  section {
+    background: #ffffff !important;
+    color: #1c1917 !important;
+    background-image: none !important;
   }
 
-  .text-gold-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-[#C9A84C] via-[#F3E5AB] to-[#D4A017];
-  }
-
-  .min-h-screen-dynamic {
-    min-height: var(--vh);
-  }
-
-  /* Hide scrollbar for clean UI but keep scroll functionality */
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+  nav,
+  footer,
+  button {
+    display: none !important;
   }
 }
+/* END OF FILE */
