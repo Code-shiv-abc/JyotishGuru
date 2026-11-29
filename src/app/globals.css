@@ -1,128 +1,98 @@
 @import "tailwindcss";
 
 :root {
-  /* JyotishGuru Bespoke Brand System — Ayodhya Vedic Obsidian & Antique Brass */
-  --jg-obsidian: #0b0a08;
-  --jg-stone: #16130f;
-  --jg-surface: #1b1712;
-  --jg-ivory: #f4ede2;
-  --jg-brass: #c89b3c;
-  --jg-brass-light: #e6c97a;
-  --jg-saffron: #c2592b;
-  --jg-border: rgba(200, 155, 60, 0.26);
+  /* JyotishGuru Enterprise Heritage Palette — Ayodhya Royal Maroon, Sacred Ivory & Burnished Gold */
+  --jg-maroon-deep: #1b080c;
+  --jg-maroon: #280d13;
+  --jg-maroon-elevated: #34121a;
+  --jg-ivory: #faf3e6;
+  --jg-ivory-soft: rgba(250, 243, 230, 0.8);
+  --jg-gold: #d8a94b;
+  --jg-gold-light: #f3d58d;
+  --jg-kumkum: #9e2a2b;
+  --jg-border: rgba(216, 169, 75, 0.3);
 }
 
 @theme inline {
-  --font-sans: var(--font-outfit), var(--font-noto-devanagari), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-cormorant-garamond), var(--font-noto-devanagari), ui-serif, Georgia, serif;
+  --font-sans: var(--font-outfit), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant-garamond), var(--font-devanagari), ui-serif, Georgia, serif;
 }
 
-html {
+html,
+body {
   scroll-behavior: smooth;
-  background-color: var(--jg-obsidian);
+  background-color: var(--jg-maroon-deep);
   color: var(--jg-ivory);
 }
 
 body {
-  background-color: var(--jg-obsidian);
-  color: var(--jg-ivory);
-  background-image: radial-gradient(circle at 50% 0%, rgba(200, 155, 60, 0.08), transparent 55%);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(216, 169, 75, 0.14), transparent 52%),
+    radial-gradient(circle at 85% 25%, rgba(158, 42, 43, 0.18), transparent 45%);
   overflow-x: hidden;
 }
 
-/* Required App Utilities (Preserved & Upgraded to Bespoke Obsidian/Brass) */
 .min-h-screen-dynamic {
   min-height: 100dvh;
 }
 
 .glass-panel {
-  background: linear-gradient(145deg, rgba(27, 23, 18, 0.86), rgba(11, 10, 8, 0.92));
+  background: linear-gradient(145deg, rgba(46, 15, 22, 0.9), rgba(27, 8, 12, 0.94));
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--jg-border);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 60px rgba(10, 2, 4, 0.65);
 }
 
 .text-gold-gradient {
-  background: linear-gradient(135deg, #f3dca2 0%, #c89b3c 52%, #b07d24 100%);
+  background: linear-gradient(135deg, #faecc2 0%, #d8a94b 52%, #b88428 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Site-Wide Bespoke Palette Harmonization (Replaces Generic Purple with Warm Vedic Obsidian) */
-[class~="bg-[#0D0B1A]"] {
-  background-color: var(--jg-obsidian) !important;
+/* Complete Site-Wide Heritage Maroon & Ivory Token Mapping (Zero Purple Leaks) */
+[class~="bg-[#0D0B1A]"] { background-color: var(--jg-maroon-deep) !important; }
+[class~="bg-[#1A1040]"], [class~="bg-[#1A1628]"] { background-color: var(--jg-maroon) !important; }
+[class~="bg-[#16112E]"], [class~="bg-[#15112A]"], [class~="bg-[#140E2F]"], [class~="bg-[#140E30]"], [class~="bg-[#1B1340]"], [class~="bg-[#1B1538]"] {
+  background-color: var(--jg-maroon-elevated) !important;
+}
+[class~="bg-[#141029]/90"], [class~="bg-[#141029]/95"] { background-color: rgba(40, 13, 19, 0.92) !important; }
+[class~="bg-[#1A1628]/40"], [class~="bg-[#1A1628]/50"] { background-color: rgba(52, 18, 26, 0.58) !important; }
+[class~="bg-[#1A1628]/80"] { background-color: rgba(40, 13, 19, 0.88) !important; }
+[class~="bg-[#0D0B1A]/95"] { background-color: rgba(27, 8, 12, 0.96) !important; }
+[class~="bg-[#0D0B1A]/85"] { background-color: rgba(27, 8, 12, 0.9) !important; }
+[class~="bg-[#0D0B1A]/80"], [class~="bg-[#0D0B1A]/75"], [class~="bg-[#0D0B1A]/70"] { background-color: rgba(27, 8, 12, 0.78) !important; }
+[class~="bg-[#7e22ce]/10"], [class~="bg-indigo-500/25"] { background-color: rgba(216, 169, 75, 0.14) !important; }
+
+/* Gradient Stops */
+[class~="from-[#1A1040]"], [class~="from-[#1A1338]"], [class~="from-[#1A1628]"], [class~="from-[#19113D]"], [class~="from-[#1B1242]"] {
+  --tw-gradient-from: #3b131c !important;
+}
+[class~="via-[#140E30]"], [class~="via-[#130E2C]"], [class~="via-[#130E2E]"] {
+  --tw-gradient-via: #260c12 !important;
+}
+[class~="to-[#0D0B1A]"], [class~="to-[#141029]"] {
+  --tw-gradient-to: #1b080c !important;
 }
 
-[class~="bg-[#1A1040]"],
-[class~="bg-[#1A1628]"] {
-  background-color: var(--jg-stone) !important;
-}
+/* Sacred Ivory Typography Refinement */
+[class~="text-[#E8E4F0]"] { color: var(--jg-ivory) !important; }
+[class~="text-[#C9A84C]"] { color: var(--jg-gold) !important; }
+[class~="bg-[#C9A84C]"] { background-color: var(--jg-gold) !important; }
+[class~="text-[#0D0B1A]"] { color: var(--jg-maroon-deep) !important; }
 
-[class~="bg-[#16112E]"],
-[class~="bg-[#15112A]"] {
-  background-color: var(--jg-surface) !important;
-}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #1b080c; }
+::-webkit-scrollbar-thumb { background: rgba(216, 169, 75, 0.4); border-radius: 9999px; }
 
-[class~="bg-[#141029]/90"],
-[class~="bg-[#141029]/95"] {
-  background-color: rgba(22, 19, 15, 0.92) !important;
-}
-
-[class~="bg-[#0D0B1A]/95"] {
-  background-color: rgba(11, 10, 8, 0.95) !important;
-}
-
-[class~="bg-[#0D0B1A]/80"],
-[class~="bg-[#0D0B1A]/75"] {
-  background-color: rgba(11, 10, 8, 0.8) !important;
-}
-
-[class~="from-[#1A1040]"],
-[class~="from-[#1A1338]"] {
-  --tw-gradient-from: #1d1812 !important;
-}
-
-[class~="via-[#140E30]"] {
-  --tw-gradient-via: #14110d !important;
-}
-
-[class~="to-[#0D0B1A]"],
-[class~="to-[#141029]"] {
-  --tw-gradient-to: #0b0a08 !important;
-}
-
-/* Clean Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #0b0a08;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(200, 155, 60, 0.35);
-  border-radius: 9999px;
-}
-
-/* Automatic Sacred Ivory Print / PDF Mode for Kundali & Panchang */
+/* Sacred Ivory Heritage Print / PDF Mode */
 @media print {
-  html,
-  body,
-  main,
-  section {
-    background: #ffffff !important;
-    color: #1c1917 !important;
+  html, body, main, section {
+    background: #faf6ee !important;
+    color: #240b10 !important;
     background-image: none !important;
   }
-
-  nav,
-  footer,
-  button {
-    display: none !important;
-  }
+  nav, footer, button { display: none !important; }
 }
 /* END OF FILE */
