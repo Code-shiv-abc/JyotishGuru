@@ -362,4 +362,190 @@ export default function HoroscopePage() {
           </div>
 
           <div className="rounded-3xl bg-[#21121A]/90 border border-rose-400/25 p-5 sm:p-6 space-y-3">
-            <h2 className="font-serif text
+            <h2 className="font-serif text-2xl font-bold text-rose-200 flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5" /> {isHi ? "अशुभ काल (त्याज्य समय)" : "Inauspicious Timings"}
+            </h2>
+            <div className="space-y-2.5 text-sm">
+              <div className="flex justify-between py-1.5 border-b border-rose-400/15">
+                <span className="text-[#E8E4F0]/80">{isHi ? "राहु काल" : "Rahu Kaal"}</span>
+                <span className="font-semibold text-rose-200">{report.inauspicious.rahuKaal}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-rose-400/15">
+                <span className="text-[#E8E4F0]/80">{isHi ? "यमगण्ड काल" : "Yamaganda Kaal"}</span>
+                <span className="font-semibold text-rose-200">{report.inauspicious.yamaganda}</span>
+              </div>
+              <div className="flex justify-between py-1.5">
+                <span className="text-[#E8E4F0]/80">{isHi ? "गुलिक काल" : "Gulika Kaal"}</span>
+                <span className="font-semibold text-rose-200">{report.inauspicious.gulika}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Day & Night Choghadiya */}
+        <section className="rounded-3xl bg-[#141029]/90 border border-[#C9A84C]/25 p-5 sm:p-7">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#E8E4F0]">
+              {isHi ? "आज का चौघड़िया मुहूर्त" : "Today's Choghadiya Muhurat"}
+            </h2>
+            <div className="inline-flex rounded-xl bg-[#0D0B1A] p-1 border border-[#C9A84C]/25">
+              <button
+                type="button"
+                onClick={() => setChoghadiyaTab("day")}
+                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  choghadiyaTab === "day" ? "bg-[#C9A84C] text-[#0D0B1A]" : "text-[#E8E4F0]/75"
+                }`}
+              >
+                {isHi ? "दिन का चौघड़िया" : "Day Choghadiya"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setChoghadiyaTab("night")}
+                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  choghadiyaTab === "night" ? "bg-[#C9A84C] text-[#0D0B1A]" : "text-[#E8E4F0]/75"
+                }`}
+              >
+                {isHi ? "रात्रि का चौघड़िया" : "Night Choghadiya"}
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {(choghadiyaTab === "day" ? report.dayChoghadiya : report.nightChoghadiya).map((slot, i) => (
+              <div key={i} className={`rounded-2xl border p-3.5 ${qualityBadge(slot.quality)}`}>
+                <div className="font-bold text-sm">{isHi ? slot.nameHi : slot.nameEn}</div>
+                <div className="text-xs opacity-85 mt-1 font-mono">{slot.start} – {slot.end}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 7. Live Chandra Gochara 12 Rashi Grid */}
+        <section className="space-y-4">
+          <div>
+            <h2 className="font-serif text-3xl font-bold text-[#E8E4F0]">
+              {isHi ? "आज का राशिफल (सटीक चन्द्र गोचर)" : "Daily Vedic Horoscope (Live Chandra Gochara)"}
+            </h2>
+            <p className="text-sm text-[#E8E4F0]/70 mt-1">
+              {isHi
+                ? `आज चन्द्रमा ${report.moonRashi.hi} राशि में गोचर कर रहे हैं। विस्तृत फलादेश हेतु अपनी राशि चुनें:`
+                : `Moon transits ${report.moonRashi.en} today. Click your Moon sign for 4-pillar guidance & remedy:`}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {report.horoscopes.map((item) => (
+              <button
+                key={item.rashi.id}
+                type="button"
+                onClick={() => setSelectedRashi(item)}
+                className="text-left rounded-3xl bg-[#141029]/90 hover:bg-[#1B1538] border border-[#C9A84C]/20 hover:border-[#C9A84C]/60 p-5 transition group"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{item.rashi.symbol}</span>
+                    <div>
+                      <div className="font-serif text-lg font-bold text-[#E8E4F0] group-hover:text-[#C9A84C]">
+                        {isHi ? item.rashi.hi : item.rashi.en}
+                      </div>
+                      <div className="text-xs text-[#C9A84C]/80">
+                        {isHi ? `चन्द्र गोचर: ${item.transitHouse}वां भाव` : `Moon Transit: House ${item.transitHouse}`}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-0.5 text-[#C9A84C]">
+                    {Array.from({ length: item.score }).map((_, s) => (
+                      <Star key={s} className="w-3.5 h-3.5 fill-[#C9A84C]" />
+                    ))}
+                  </div>
+                </div>
+                {item.isChandrashtama && (
+                  <span className="inline-block mt-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-200 border border-rose-400/35">
+                    {isHi ? "चन्द्राष्टम सावधानी" : "Chandrashtama Caution"}
+                  </span>
+                )}
+                <p className="text-xs text-[#E8E4F0]/75 mt-3 line-clamp-2 leading-relaxed">
+                  {isHi ? item.summaryHi : item.summaryEn}
+                </p>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* 8. Full-Year Festival & 24-Ekadashi Parana Explorer, Hora, Eclipses & FAQ */}
+        <UpcomingEventsAndHora
+          dateStr={dateStr}
+          city={selectedCity}
+          isHi={isHi}
+          onSelectDate={(newDate) => {
+            setDateStr(newDate);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      </div>
+
+      {/* 4-Pillar Rashi Detail Modal */}
+      {selectedRashi && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#16112E] border border-[#C9A84C]/40 rounded-3xl max-w-xl w-full p-6 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="font-serif text-2xl font-bold text-[#E8E4F0] flex items-center gap-2">
+                  <span>{selectedRashi.rashi.symbol}</span>
+                  <span>{isHi ? selectedRashi.rashi.hi : selectedRashi.rashi.en}</span>
+                </div>
+                <div className="text-xs text-[#C9A84C] mt-1">
+                  {isHi
+                    ? `स्वामी: ${selectedRashi.rashi.lordHi} • आज का चन्द्र गोचर: ${selectedRashi.transitHouse}वां भाव`
+                    : `Ruler: ${selectedRashi.rashi.lordEn} • Today's Moon Transit: House ${selectedRashi.transitHouse}`}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedRashi(null)}
+                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-[#E8E4F0]"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div className="p-3.5 rounded-2xl bg-[#0D0B1A]/75 border border-white/10">
+                <div className="text-xs font-semibold text-[#C9A84C]">{isHi ? "करियर एवं धन" : "Career & Finance"}</div>
+                <p className="text-[#E8E4F0]/85 mt-1 text-xs leading-relaxed">{isHi ? selectedRashi.careerHi : selectedRashi.careerEn}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-[#0D0B1A]/75 border border-white/10">
+                <div className="text-xs font-semibold text-[#C9A84C]">{isHi ? "प्रेम एवं परिवार" : "Love & Family"}</div>
+                <p className="text-[#E8E4F0]/85 mt-1 text-xs leading-relaxed">{isHi ? selectedRashi.loveHi : selectedRashi.loveEn}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-[#0D0B1A]/75 border border-white/10">
+                <div className="text-xs font-semibold text-[#C9A84C]">{isHi ? "स्वास्थ्य" : "Health & Energy"}</div>
+                <p className="text-[#E8E4F0]/85 mt-1 text-xs leading-relaxed">{isHi ? selectedRashi.healthHi : selectedRashi.healthEn}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-[#C9A84C]/10 border border-[#C9A84C]/35">
+                <div className="text-xs font-semibold text-[#E5C97B]">{isHi ? "वैदिक उपाय (आचार्य जी)" : "Vedic Remedy (Upay)"}</div>
+                <p className="text-[#E8E4F0]/90 mt-1 text-xs leading-relaxed">{isHi ? selectedRashi.remedyHi : selectedRashi.remedyEn}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10 text-xs">
+              <span>{isHi ? "शुभ रंग:" : "Lucky Color:"} <strong className="text-[#E5C97B]">{isHi ? selectedRashi.luckyColorHi : selectedRashi.luckyColorEn}</strong></span>
+              <span>{isHi ? "शुभ अंक:" : "Lucky Number:"} <strong className="text-[#E5C97B]">{selectedRashi.luckyNumber}</strong></span>
+              <a
+                href={`https://wa.me/918009124454?text=${encodeURIComponent(
+                  `Namaste Acharya Shri Ravindra Shukla Shastri Ji, I checked today's ${selectedRashi.rashi.en} Panchang & Horoscope (${report.dateStr}) and want a personal consultation.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#C9A84C] hover:bg-[#d8b85e] text-[#0D0B1A] font-bold transition"
+              >
+                <MessageCircle className="w-4 h-4" />
+                {isHi ? "आचार्य जी से परामर्श लें" : "Consult Acharya Ji"}
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
+// END OF FILE
