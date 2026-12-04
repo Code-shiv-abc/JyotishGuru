@@ -10,7 +10,7 @@ export default async function Image() {
     (
       <div
         style={{
-          background: "linear-gradient(135deg, #1B080C 0%, #3A121B 52%, #1B080C 100%)",
+          background: "#FBF6EC",
           width: "100%",
           height: "100%",
           display: "flex",
@@ -18,31 +18,32 @@ export default async function Image() {
           alignItems: "center",
           justifyContent: "center",
           padding: "60px",
-          border: "8px solid #D8A94B",
-          color: "#FAF3E6",
+          border: "12px solid #7A1F2B",
+          color: "#2E1F1A",
           fontFamily: "serif",
           textAlign: "center",
         }}
       >
+        <div style={{ fontSize: 22, letterSpacing: "0.22em", textTransform: "uppercase", color: "#855D14", marginBottom: 18 }}>
+          Sacred Vedic Astrology • Ayodhya Dham
+        </div>
+        <div style={{ fontSize: 78, fontWeight: "bold", color: "#2E1F1A", marginBottom: 12 }}>
+          JyotishGuru
+        </div>
+        <div style={{ fontSize: 38, color: "#7A1F2B", fontWeight: "bold", marginBottom: 24 }}>
+          Acharya Shri Ravindra Shukla Shastri
+        </div>
         <div
           style={{
             fontSize: 22,
-            letterSpacing: "0.25em",
-            textTransform: "uppercase",
-            color: "#F3D58D",
-            marginBottom: 20,
+            background: "#E8871E",
+            color: "#2E1F1A",
+            fontWeight: "bold",
+            padding: "12px 28px",
+            borderRadius: "999px",
           }}
         >
-          Sacred Vedic Astrology • Ayodhya Dham
-        </div>
-        <div style={{ fontSize: 76, fontWeight: "bold", color: "#FAF3E6", marginBottom: 14 }}>
-          JyotishGuru
-        </div>
-        <div style={{ fontSize: 38, color: "#D8A94B", marginBottom: 26 }}>
-          Acharya Shri Ravindra Shukla Shastri
-        </div>
-        <div style={{ fontSize: 23, color: "#FAF3E6", opacity: 0.88, maxWidth: 880 }}>
-          Live Drik Panchang • 24 Ekadashi &amp; Parana • 16 Shodashvarga Kundali • WhatsApp: +91 80091 24454
+          Drik Panchang • 24 Ekadashi • 16 Shodashvarga Kundali • +91 80091 24454
         </div>
       </div>
     ),
