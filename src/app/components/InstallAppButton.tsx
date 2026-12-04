@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download } from "lucide-react";
+import { Download, X } from "lucide-react";
+import { useLanguage } from "./ServiceWorkerRegister";
 
-// Extend Window interface for the beforeinstallprompt event
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
   readonly userChoice: Promise<{
@@ -15,34 +15,31 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 export default function InstallAppButton() {
+  const { lang } = useLanguage();
+  const isHi = lang === "hi";
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstallable, setIsInstallable] = useState(false);
 
   useEffect(() => {
-    // Check if the app is already installed / running in standalone mode
+    if (typeof window === "undefined") return;
+
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
-    if (isStandalone) {
+    if (isStandalone || window.sessionStorage.getItem("jg_pwa_dismissed") === "1") {
       return;
     }
 
     const handleBeforeInstallPrompt = (e: Event) => {
-      // Prevent the mini-infobar from appearing on mobile
       e.preventDefault();
-      // Stash the event so it can be triggered later.
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      // Update UI to notify the user they can install the PWA
       setIsInstallable(true);
     };
 
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-
     const handleAppInstalled = () => {
-      // Hide the install button
       setIsInstallable(false);
       setDeferredPrompt(null);
-      console.log("PWA was installed");
     };
 
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
 
     return () => {
@@ -53,39 +50,53 @@ export default function InstallAppButton() {
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;
-
-    // Show the install prompt
-    deferredPrompt.prompt();
-
-    // Wait for the user to respond to the prompt
+    await deferredPrompt.prompt();
     await deferredPrompt.userChoice;
-
-    // We've used the prompt, and can't use it again, throw it away
     setDeferredPrompt(null);
-    setIsInstallable(false); // Hide the button immediately upon interaction
+    setIsInstallable(false);
+  };
+
+  const handleDismiss = () => {
+    setIsInstallable(false);
+    try {
+      window.sessionStorage.setItem("jg_pwa_dismissed", "1");
+    } catch {
+      // Ignore storage errors in private mode
+    }
   };
 
   return (
     <AnimatePresence>
       {isInstallable && (
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 50, scale: 0.9 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-          className="fixed bottom-6 right-6 z-50 flex items-center justify-center"
+          exit={{ opacity: 0, y: 24, scale: 0.95 }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 flex items-center gap-1 rounded-full bg-[var(--color-action)] text-[var(--color-on-action)] p-1 pl-3.5 shadow-lg border border-[var(--color-border)]"
         >
           <button
+            type="button"
             onClick={handleInstallClick}
-            className="flex items-center gap-2 px-4 py-3 bg-[#C9A84C] hover:bg-[#b0923f] text-[#0D0B1A] font-medium rounded-full shadow-[0_0_20px_rgba(201,168,76,0.3)] transition-all transform hover:scale-105 active:scale-95 border border-[#e6c86a]/30 backdrop-blur-md"
-            aria-label="Install Jyotish Guru App"
+            className="inline-flex items-center gap-2 py-1.5 pr-1 text-xs sm:text-sm font-bold text-[var(--color-on-action)] hover:opacity-85 transition"
+            aria-label={isHi ? "ज्योतिष गुरु ऐप इंस्टॉल करें" : "Install JyotishGuru App"}
           >
-            <Download size={20} className="text-[#0D0B1A]" />
-            <span className="font-outfit hidden sm:inline-block">Install Jyotish Guru</span>
-            <span className="font-outfit sm:hidden">Install App</span>
+            <Download className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">{isHi ? "ज्योतिष गुरु ऐप" : "Install JyotishGuru"}</span>
+            <span className="sm:hidden">{isHi ? "ऐप इंस्टॉल करें" : "Install App"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDismiss}
+            aria-label={isHi ? "बंद करें" : "Dismiss install prompt"}
+            className="p-1.5 rounded-full hover:bg-black/10 text-[var(--color-on-action)] transition"
+          >
+            <X className="w-3.5 h-3.5" />
           </button>
         </motion.div>
       )}
     </AnimatePresence>
   );
 }
+// END OF FILE
