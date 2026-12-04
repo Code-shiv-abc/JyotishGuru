@@ -56,7 +56,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "JyotishGuru", statusBarStyle: "default" },
 };
 
-export const viewport = { themeColor: "#1B080C" };
+export const viewport = { themeColor: "#FBF6EC" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
