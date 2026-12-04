@@ -40,7 +40,7 @@ export async function submitConsultationRequest(data: BookConsultationData) {
   }
 
   // 2. Generate WhatsApp link
-  const waNumber = "917233972105";
+  const waNumber = "918009124454";
 
   const text = `Hari Om Acharya Ji,\n\nI would like to request a consultation.\n\n*Name:* ${fullName}\n*Phone:* ${phoneNumber}\n*Email:* ${emailAddress}\n*Service:* ${consultationType}\n\n*Query/Birth Details:*\n${query}\n\nPlease let me know the availability and payment process.\n\nThank you.`;
 
