@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
     { url: `${baseUrl}/horoscope`, lastModified: now, changeFrequency: "daily", priority: 0.98 },
+    { url: `${baseUrl}/puja`, lastModified: now, changeFrequency: "weekly", priority: 0.96 },
     { url: `${baseUrl}/kundali`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: `${baseUrl}/kundali-matching`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: `${baseUrl}/services`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
