@@ -1,15 +1,19 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { MapPin, Loader2 } from "lucide-react";
 
 export interface Place {
   id: number;
   name: string;
   latitude: number;
   longitude: number;
+  elevation?: number;
   timezone: string;
   country: string;
+  country_code?: string;
   admin1?: string;
+  admin2?: string;
 }
 
 interface PlaceAutoCompleteProps {
@@ -24,7 +28,7 @@ export default function PlaceAutoComplete({
   id = "place-autocomplete",
   initialValue = "",
   onSelect,
-  placeholder = "City, State",
+  placeholder = "Search any Indian city, town or village...",
   className = "",
 }: PlaceAutoCompleteProps) {
   const [query, setQuery] = useState(initialValue);
@@ -43,13 +47,11 @@ export default function PlaceAutoComplete({
   }, [initialValue]);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
+    const onOutside = (e: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) setIsOpen(false);
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
   }, []);
 
   useEffect(() => {
@@ -59,58 +61,63 @@ export default function PlaceAutoComplete({
       return;
     }
 
-    const fetchPlaces = async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
       setIsLoading(true);
       try {
-        const response = await fetch(
-          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query.trim())}&count=5&language=en&format=json`
-        );
-        const data = await response.json();
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
+          query.trim()
+        )}&count=15&language=en&format=json`;
+        const res = await fetch(url, { signal: controller.signal });
+        const data = await res.json();
+        const raw: Place[] = Array.isArray(data?.results) ? data.results : [];
 
-        if (data.results && data.results.length > 0) {
-          setResults(data.results);
-          setIsOpen(true);
-          setActiveIndex(0);
-        } else {
+        // India-first ranking so smaller Indian towns/tehsils always surface first
+        const sorted = [...raw].sort((a, b) => {
+          const aIn = a.country_code === "IN" ? 0 : 1;
+          const bIn = b.country_code === "IN" ? 0 : 1;
+          return aIn - bIn;
+        });
+
+        setResults(sorted.slice(0, 8));
+        setIsOpen(sorted.length > 0);
+        setActiveIndex(sorted.length > 0 ? 0 : -1);
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
           setResults([]);
           setIsOpen(false);
         }
-      } catch (error) {
-        console.error("Error fetching places:", error);
-        setResults([]);
       } finally {
         setIsLoading(false);
       }
-    };
+    }, 240);
 
-    const debounceTimer = setTimeout(fetchPlaces, 280);
-    return () => clearTimeout(debounceTimer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [query, hasSelected]);
 
+  const formatLabel = (p: Place) =>
+    [p.name, p.admin2 && p.admin2 !== p.name ? p.admin2 : "", p.admin1, p.country_code === "IN" ? "India" : p.country]
+      .filter(Boolean)
+      .join(", ");
+
   const handleSelect = (place: Place) => {
-    const formatted = `${place.name}${place.admin1 ? `, ${place.admin1}` : ""}, ${place.country}`;
-    setQuery(formatted);
+    setQuery(formatLabel(place));
     setHasSelected(true);
     setIsOpen(false);
     onSelect(place);
-  };
-
-  const handleBlur = () => {
-    setTimeout(() => {
-      if (!hasSelected && results.length > 0) {
-        handleSelect(results[0]);
-      }
-    }, 180);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!isOpen || results.length === 0) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % results.length);
+      setActiveIndex((i) => (i + 1) % results.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActiveIndex((prev) => (prev - 1 + results.length) % results.length);
+      setActiveIndex((i) => (i - 1 + results.length) % results.length);
     } else if (e.key === "Enter" && activeIndex >= 0) {
       e.preventDefault();
       handleSelect(results[activeIndex]);
@@ -120,56 +127,54 @@ export default function PlaceAutoComplete({
   };
 
   return (
-    <div className="relative w-full" ref={wrapperRef}>
-      <input
-        id={id}
-        type="text"
-        role="combobox"
-        aria-expanded={isOpen}
-        aria-autocomplete="list"
-        aria-controls={`${id}-listbox`}
-        aria-activedescendant={activeIndex >= 0 ? `${id}-option-${activeIndex}` : undefined}
-        value={query}
-        onChange={(e) => {
-          setHasSelected(false);
-          setQuery(e.target.value);
-        }}
-        onBlur={handleBlur}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        className={className}
-        required
-      />
-      {isLoading && (
-        <div className="absolute right-3 top-3.5 text-[#C9A84C]/70" aria-hidden="true">
-          <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
-        </div>
-      )}
+    <div ref={wrapperRef} className="relative w-full">
+      <div className="relative">
+        <MapPin className="w-4 h-4 text-[var(--color-brand)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          id={id}
+          type="text"
+          role="combobox"
+          aria-expanded={isOpen}
+          aria-autocomplete="list"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setHasSelected(false);
+          }}
+          onKeyDown={handleKeyDown}
+          onFocus={() => results.length > 0 && !hasSelected && setIsOpen(true)}
+          placeholder={placeholder}
+          autoComplete="off"
+          className={`w-full pl-9 pr-9 py-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] text-base sm:text-sm focus:outline-none focus:border-[var(--color-brand)] ${className}`}
+        />
+        {isLoading && (
+          <Loader2 className="w-4 h-4 text-[var(--color-brand)] animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
+        )}
+      </div>
 
       {isOpen && results.length > 0 && (
         <ul
-          id={`${id}-listbox`}
           role="listbox"
-          className="absolute z-50 w-full mt-1 bg-[#1A1628] border border-[#C9A84C]/30 rounded-lg shadow-2xl max-h-60 overflow-y-auto"
+          className="absolute left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-xl z-50 p-1.5 space-y-0.5"
         >
           {results.map((place, idx) => (
-            <li
-              id={`${id}-option-${idx}`}
-              key={place.id}
-              role="option"
-              aria-selected={idx === activeIndex}
-              onMouseDown={() => handleSelect(place)}
-              className={`px-4 py-2.5 cursor-pointer text-[#E8E4F0] border-b border-[#C9A84C]/10 last:border-0 transition-colors ${
-                idx === activeIndex ? "bg-[#C9A84C]/20 text-[#C9A84C]" : "hover:bg-[#0D0B1A]"
-              }`}
-            >
-              <div className="font-medium text-sm">{place.name}</div>
-              <div className="text-xs text-[#E8E4F0]/70">
-                {[place.admin1, place.country].filter(Boolean).join(", ")}
-              </div>
+            <li key={place.id} role="option" aria-selected={idx === activeIndex}>
+              <button
+                type="button"
+                onClick={() => handleSelect(place)}
+                className={`w-full text-left px-3 py-2 rounded-xl text-sm transition cursor-pointer flex items-center justify-between gap-2 ${
+                  idx === activeIndex
+                    ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)] font-semibold"
+                    : "text-[var(--color-text)] hover:bg-[var(--color-surface-tint)]"
+                }`}
+              >
+                <span className="truncate">{formatLabel(place)}</span>
+                {place.country_code === "IN" && (
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#2F6B4F]/12 text-[#2F6B4F] shrink-0">
+                    IN
+                  </span>
+                )}
+              </button>
             </li>
           ))}
         </ul>
@@ -177,3 +182,4 @@ export default function PlaceAutoComplete({
     </div>
   );
 }
+// END OF FILE
