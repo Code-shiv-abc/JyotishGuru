@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Sun, Flame, Sparkles, CalendarCheck } from "lucide-react";
+import { Home, Sun, Sparkles, CalendarCheck } from "lucide-react";
 import { useLanguage } from "@/app/components/ServiceWorkerRegister";
+import HavanKundIcon from "@/components/icons/HavanKundIcon";
 
 const NAV_ITEMS = [
-  { href: "/", icon: Home, en: "Home", hi: "मुख्य" },
-  { href: "/horoscope", icon: Sun, en: "Panchang", hi: "पंचांग" },
-  { href: "/puja", icon: Flame, en: "Puja", hi: "पूजा" },
-  { href: "/kundali", icon: Sparkles, en: "Kundali", hi: "कुंडली" },
-  { href: "/book", icon: CalendarCheck, en: "Consult", hi: "परामर्श" },
+  { href: "/", icon: Home, en: "Home", hi: "मुख्य", isHavan: false },
+  { href: "/horoscope", icon: Sun, en: "Panchang", hi: "पंचांग", isHavan: false },
+  { href: "/puja", icon: HavanKundIcon, en: "Puja", hi: "पूजन", isHavan: true },
+  { href: "/kundali", icon: Sparkles, en: "Kundali", hi: "कुंडली", isHavan: false },
+  { href: "/book", icon: CalendarCheck, en: "Consult", hi: "परामर्श", isHavan: false },
 ];
 
 export default function MobileBottomNav() {
@@ -38,7 +39,7 @@ export default function MobileBottomNav() {
               }`}
             >
               <span className={`p-1.5 rounded-full transition ${active ? "bg-[var(--color-brand-soft)]" : ""}`}>
-                <Icon className="w-4 h-4" />
+                <Icon className={item.isHavan ? "w-5 h-5" : "w-4 h-4"} />
               </span>
               <span className="leading-none">{isHi ? item.hi : item.en}</span>
             </Link>
