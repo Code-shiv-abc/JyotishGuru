@@ -29,13 +29,25 @@ type ToolItem = {
   soon?: boolean;
 };
 
-const PRIMARY_LINKS = [
-  { en: "Home", hi: "मुख्य पृष्ठ", href: "/" },
-  { en: "Panchang", hi: "पंचांग व राशिफल", href: "/horoscope" },
-  { en: "Book Puja", hi: "पूजन बुकिंग", href: "/puja", isPuja: true },
-] as const;
+function KalashMiniIcon({ className = "w-4 h-4 shrink-0" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>
+      <path fill="#2F6B4F" d="M11 11.5C7.2 10.6 5.2 8 6 6.2c2.5.4 5.2 2.2 6.5 5.3zM21 11.5c3.8-.9 5.8-3.5 5-5.3-2.5.4-5.2 2.2-6.5 5.3z" />
+      <ellipse fill="#8F3B1D" cx="16" cy="8.2" rx="4.2" ry="4.5" />
+      <rect fill="#F7BC2F" x="11.5" y="11" width="9" height="2.4" rx="1.2" />
+      <path fill="#E8871E" d="M12 13.2h8c2.8 1.5 4.8 4.4 4.8 7.6 0 4.2-3.4 7.2-8.8 7.2s-8.8-3-8.8-7.2c0-3.2 2-6.1 4.8-7.6z" />
+      <path fill="#7A1F2B" d="M16 15.8c1 1.7 1.3 3.4 1.3 4.8a1.3 1.3 0 0 1-2.6 0c0-1.4.3-3.1 1.3-4.8z" />
+    </svg>
+  );
+}
 
-// Scalable Vedic Tools registry — flip `soon: false` & set route when launching new modules
+const PRIMARY_LINKS = [
+  { en: "Home", hi: "मुख्य", href: "/" },
+  { en: "Panchang", hi: "पंचांग", href: "/horoscope" },
+  { en: "E-Puja", hi: "ई-पूजन", href: "/puja", icon: "havan" as const },
+  { en: "Book Pandit", hi: "पंडित जी", href: "/book-pandit", icon: "kalash" as const },
+];
+
 const VEDIC_TOOLS: ToolItem[] = [
   {
     href: "/kundali",
@@ -49,7 +61,7 @@ const VEDIC_TOOLS: ToolItem[] = [
     href: "/kundali-matching",
     en: "36-Guna Kundali Matching",
     hi: "विवाह 36-गुण मिलान",
-    descEn: "Ashtakoot Milan & Manglik Dosha analysis",
+    descEn: "Ashtakoot Milan & Manglik Dosha check",
     descHi: "अष्टकूट मिलान व मांगलिक दोष विचार",
     icon: HeartHandshake,
   },
@@ -113,22 +125,20 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setToolsOpen(false);
         setIsOpen(false);
       }
     };
-    const onClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setToolsOpen(false);
-      }
+    const onOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setToolsOpen(false);
     };
-    window.addEventListener("keydown", onKeyDown);
-    document.addEventListener("mousedown", onClickOutside);
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onOutside);
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("mousedown", onClickOutside);
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onOutside);
     };
   }, []);
 
@@ -148,13 +158,8 @@ export default function Navbar() {
             : "bg-[var(--color-bg)]/90 backdrop-blur-sm border-b border-transparent py-3"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-14 gap-3">
-          {/* Brand */}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] rounded-lg"
-            onClick={() => setIsOpen(false)}
-          >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-14 gap-2">
+          <Link href="/" className="inline-flex items-center gap-2 shrink-0" onClick={() => setIsOpen(false)}>
             <Sparkles className="w-5 h-5 text-[var(--color-brand)] shrink-0" />
             <span className="flex flex-col leading-none">
               <span className="font-serif font-bold text-xl sm:text-2xl text-[var(--color-text)] tracking-tight">
@@ -166,29 +171,26 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Desktop Flagship Navigation */}
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
+          <nav className="hidden lg:flex items-center gap-0.5" aria-label="Primary Navigation">
             {PRIMARY_LINKS.map((link) => {
               const active = link.href === "/" ? pathname === "/" : pathname?.startsWith(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition duration-150 active:scale-95 ${
                     active
                       ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)] font-bold"
                       : "text-[var(--color-text)] hover:text-[var(--color-brand)] hover:bg-[var(--color-surface-tint)]"
                   }`}
                 >
-                  {"isPuja" in link && link.isPuja && (
-                    <HavanKundIcon className="w-4 h-4 shrink-0" />
-                  )}
+                  {link.icon === "havan" && <HavanKundIcon className="w-4 h-4 shrink-0" />}
+                  {link.icon === "kalash" && <KalashMiniIcon className="w-4 h-4 shrink-0" />}
                   <span>{isHi ? link.hi : link.en}</span>
                 </Link>
               );
             })}
 
-            {/* Scalable Vedic Tools Dropdown */}
             <div
               ref={dropdownRef}
               className="relative"
@@ -200,16 +202,14 @@ export default function Navbar() {
                 aria-expanded={toolsOpen}
                 aria-haspopup="menu"
                 onClick={() => setToolsOpen((v) => !v)}
-                className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-3 py-2 rounded-full text-sm font-medium transition duration-150 active:scale-95 cursor-pointer ${
                   isToolActive || toolsOpen
                     ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)] font-bold"
                     : "text-[var(--color-text)] hover:text-[var(--color-brand)] hover:bg-[var(--color-surface-tint)]"
                 }`}
               >
-                <span>{isHi ? "वैदिक टूल्स" : "Vedic Tools"}</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-150 ${toolsOpen ? "rotate-180" : ""}`}
-                />
+                <span>{isHi ? "वैदिक टूल्स" : "Tools"}</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-150 ${toolsOpen ? "rotate-180" : ""}`} />
               </button>
 
               {toolsOpen && (
@@ -224,7 +224,7 @@ export default function Navbar() {
                           href={t.href}
                           role="menuitem"
                           onClick={() => setToolsOpen(false)}
-                          className={`flex items-start gap-3 px-3 py-2.5 rounded-xl transition duration-150 ${
+                          className={`flex items-start gap-3 px-3 py-2.5 rounded-xl transition ${
                             active
                               ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)]"
                               : "text-[var(--color-text)] hover:bg-[var(--color-surface-tint)]"
@@ -256,27 +256,22 @@ export default function Navbar() {
 
             <Link
               href="/about"
-              className={`px-3.5 py-2 rounded-full text-sm font-medium transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 ${
+              className={`px-3 py-2 rounded-full text-sm font-medium transition duration-150 active:scale-95 ${
                 pathname === "/about"
                   ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)] font-bold"
                   : "text-[var(--color-text)] hover:text-[var(--color-brand)] hover:bg-[var(--color-surface-tint)]"
               }`}
             >
-              {isHi ? "आचार्य परिचय" : "About"}
+              {isHi ? "परिचय" : "About"}
             </Link>
           </nav>
 
-          {/* Desktop Right Controls */}
-          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-            <div
-              role="group"
-              aria-label="Language"
-              className="inline-flex items-center bg-[var(--color-surface-tint)] border border-[var(--color-border)] rounded-full p-0.5 text-xs font-bold"
-            >
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            <div role="group" aria-label="Language" className="inline-flex items-center bg-[var(--color-surface-tint)] border border-[var(--color-border)] rounded-full p-0.5 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setLang("en")}
-                className={`px-2.5 py-1 rounded-full transition duration-150 cursor-pointer ${
+                className={`px-2.5 py-1 rounded-full transition cursor-pointer ${
                   lang === "en" ? "bg-[var(--color-brand)] text-white" : "text-[var(--color-text-muted)]"
                 }`}
               >
@@ -285,30 +280,25 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setLang("hi")}
-                className={`px-2.5 py-1 rounded-full transition duration-150 cursor-pointer ${
+                className={`px-2.5 py-1 rounded-full transition cursor-pointer ${
                   lang === "hi" ? "bg-[var(--color-brand)] text-white" : "text-[var(--color-text-muted)]"
                 }`}
               >
                 हिन्दी
               </button>
             </div>
-
-            <Link
-              href="/book"
-              className="btn-primary inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-sm font-bold transition duration-150 active:scale-95"
-            >
-              <span>{isHi ? "परामर्श बुक करें" : "Book Consult"}</span>
+            <Link href="/book" className="btn-primary inline-flex items-center gap-1 px-4 py-2 rounded-full text-sm font-bold active:scale-95 transition">
+              <span>{isHi ? "परामर्श" : "Consult"}</span>
               <ArrowUpRight className="w-4 h-4" />
             </Link>
           </div>
 
-          {/* Mobile Right Controls */}
           <div className="lg:hidden flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setLang(lang === "en" ? "hi" : "en")}
               aria-label="Switch language"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-brand)] transition duration-150 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-brand)] active:scale-95 transition cursor-pointer"
             >
               <Languages className="w-3.5 h-3.5" />
               <span>{isHi ? "EN" : "हिन्दी"}</span>
@@ -318,7 +308,7 @@ export default function Navbar() {
               onClick={() => setIsOpen((v) => !v)}
               aria-label="Toggle navigation menu"
               aria-expanded={isOpen}
-              className="p-2 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] transition duration-150 active:scale-95 cursor-pointer"
+              className="p-2 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] active:scale-95 transition cursor-pointer"
             >
               {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -326,26 +316,17 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Full Drawer (Clears MobileBottomNav) */}
       {isOpen && (
         <div className="fixed inset-0 z-40 bg-[var(--color-bg)] pt-22 pb-28 px-5 overflow-y-auto lg:hidden">
           <div className="max-w-md mx-auto space-y-4">
             <div className="grid grid-cols-2 gap-2.5">
-              <Link
-                href="/puja"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-[var(--color-brand)] text-white font-bold text-sm shadow-sm active:scale-95 transition"
-              >
+              <Link href="/puja" onClick={() => setIsOpen(false)} className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-[var(--color-brand)] text-white font-bold text-sm active:scale-95 transition">
                 <HavanKundIcon className="w-4 h-4 shrink-0" />
-                <span>{isHi ? "पूजन बुकिंग" : "Book Puja"}</span>
+                <span>{isHi ? "ई-पूजन (ऑनलाइन)" : "E-Puja Online"}</span>
               </Link>
-              <Link
-                href="/book"
-                onClick={() => setIsOpen(false)}
-                className="btn-primary flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-bold text-sm active:scale-95 transition"
-              >
-                <span>{isHi ? "परामर्श बुक करें" : "Book Consult"}</span>
-                <ArrowUpRight className="w-4 h-4" />
+              <Link href="/book-pandit" onClick={() => setIsOpen(false)} className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-brand)] font-bold text-sm active:scale-95 transition">
+                <KalashMiniIcon className="w-4 h-4 shrink-0" />
+                <span>{isHi ? "पंडित जी (घर पर)" : "Book Pandit"}</span>
               </Link>
             </div>
 
@@ -353,16 +334,15 @@ export default function Navbar() {
               {[
                 { en: "Home", hi: "मुख्य पृष्ठ", href: "/" },
                 { en: "Daily Panchang & Rashifal", hi: "दैनिक पंचांग व राशिफल", href: "/horoscope" },
+                { en: "1-on-1 Consultation", hi: "1-ऑन-1 ज्योतिष परामर्श", href: "/book" },
                 { en: "About Acharya Ji", hi: "आचार्य परिचय", href: "/about" },
               ].map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setIsOpen(false)}
-                  className={`flex items-center justify-between px-4 py-3.5 text-base font-bold transition ${
-                    pathname === item.href
-                      ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)]"
-                      : "text-[var(--color-text)]"
+                  className={`flex items-center justify-between px-4 py-3.5 text-base font-bold ${
+                    pathname === item.href ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)]" : "text-[var(--color-text)]"
                   }`}
                 >
                   <span>{isHi ? item.hi : item.en}</span>
@@ -379,12 +359,7 @@ export default function Navbar() {
                 {VEDIC_TOOLS.map((t) => {
                   const Icon = t.icon;
                   return (
-                    <Link
-                      key={t.en}
-                      href={t.href}
-                      onClick={() => setIsOpen(false)}
-                      className="flex items-center gap-3 px-4 py-3 text-[var(--color-text)] active:bg-[var(--color-surface-tint)]"
-                    >
+                    <Link key={t.en} href={t.href} onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-[var(--color-text)]">
                       <span className="w-8 h-8 rounded-lg bg-[var(--color-surface-tint)] text-[var(--color-brand)] flex items-center justify-center shrink-0">
                         <Icon className="w-4 h-4" />
                       </span>
