@@ -9,7 +9,7 @@ export interface SelectedLocationCity {
   id: string;
   name: string;
   nameHi: string;
-  state: string;
+  state?: string;
   lat: number;
   lon: number;
   tzOffset: number;
@@ -27,9 +27,12 @@ export const DEFAULT_INDIA_CITY: SelectedLocationCity = {
   tzOffset: 5.5,
 };
 
-interface DynamicIndiaCityPickerProps {
-  selectedCity: SelectedLocationCity;
-  onSelectCity: (city: SelectedLocationCity) => void;
+export interface DynamicIndiaCityPickerProps {
+  value?: SelectedLocationCity;
+  selectedCity?: SelectedLocationCity;
+  onChange?: (city: SelectedLocationCity) => void;
+  onSelectCity?: (city: SelectedLocationCity) => void;
+  isHi?: boolean;
   lang?: "en" | "hi";
   indiaOnly?: boolean;
   showQuickPills?: boolean;
@@ -37,14 +40,20 @@ interface DynamicIndiaCityPickerProps {
 }
 
 export function DynamicIndiaCityPicker({
+  value,
   selectedCity,
+  onChange,
   onSelectCity,
+  isHi: isHiProp,
   lang = "en",
   indiaOnly = true,
   showQuickPills = true,
   className = "",
 }: DynamicIndiaCityPickerProps) {
-  const isHi = lang === "hi";
+  const activeCity = value || selectedCity || DEFAULT_INDIA_CITY;
+  const emitCity = onChange || onSelectCity;
+  const isHi = typeof isHiProp === "boolean" ? isHiProp : lang === "hi";
+
   const [query, setQuery] = useState("");
   const [gpsLoading, setGpsLoading] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
@@ -56,7 +65,7 @@ export function DynamicIndiaCityPicker({
       if (!saved) return;
       const parsed = JSON.parse(saved) as SelectedLocationCity;
       if (parsed?.name && typeof parsed.lat === "number" && typeof parsed.lon === "number") {
-        onSelectCity(parsed);
+        emitCity?.(parsed);
       }
     } catch {
       // Ignore storage errors
@@ -65,7 +74,7 @@ export function DynamicIndiaCityPicker({
   }, []);
 
   const commitCity = (city: SelectedLocationCity) => {
-    onSelectCity(city);
+    emitCity?.(city);
     setQuery("");
     setGpsError(null);
     try {
@@ -113,7 +122,7 @@ export function DynamicIndiaCityPicker({
             stateName = d.principalSubdivision || d.countryName || stateName;
           }
         } catch {
-          // Keep exact coordinates label cleanly
+          // Keep clean fallback label
         }
 
         commitCity({
@@ -147,8 +156,8 @@ export function DynamicIndiaCityPicker({
           indiaOnly={indiaOnly}
           placeholder={
             isHi
-              ? `वर्तमान: ${selectedCity.nameHi} — भारत का कोई भी शहर/जिला खोजें...`
-              : `Active: ${selectedCity.name}${selectedCity.state ? `, ${selectedCity.state}` : ""} — Search any Indian city...`
+              ? `वर्तमान: ${activeCity.nameHi} — भारत का कोई भी शहर/जिला खोजें...`
+              : `Active: ${activeCity.name}${activeCity.state ? `, ${activeCity.state}` : ""} — Search any Indian city...`
           }
         />
         <button
@@ -169,8 +178,8 @@ export function DynamicIndiaCityPicker({
         <span>
           {isHi ? "चयनित स्थान:" : "Selected:"}{" "}
           <strong className="text-[#2E1F1A]">
-            {isHi ? selectedCity.nameHi : selectedCity.name}
-            {selectedCity.state ? `, ${selectedCity.state}` : ""}
+            {isHi ? activeCity.nameHi : activeCity.name}
+            {activeCity.state ? `, ${activeCity.state}` : ""}
           </strong>
         </span>
       </div>
@@ -178,7 +187,8 @@ export function DynamicIndiaCityPicker({
       {showQuickPills && (
         <div className="flex flex-wrap gap-1.5">
           {PAN_INDIA_QUICK_CITIES.map((c) => {
-            const active = selectedCity.id === c.slug || selectedCity.name.toLowerCase() === c.nameEn.toLowerCase();
+            const active =
+              activeCity.id === c.slug || activeCity.name.toLowerCase() === c.nameEn.toLowerCase();
             return (
               <button
                 key={c.slug}
