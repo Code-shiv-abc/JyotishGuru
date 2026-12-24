@@ -17,7 +17,7 @@ export interface PlaceResult {
   lon: number;
   latitude: number;
   longitude: number;
-  timezone?: string;
+  timezone: string;
   tzOffset: number;
 }
 
@@ -121,7 +121,7 @@ export function PlaceAutoComplete({
             const cc = String(item.country_code || "IN");
             const lat = Number(item.latitude);
             const lon = Number(item.longitude);
-            const tz = item.timezone ? String(item.timezone) : undefined;
+            const tz = item.timezone ? String(item.timezone) : "Asia/Kolkata";
             const parts = [placeName, admin2, admin1, country].filter(Boolean);
             return {
               id: typeof item.id === "number" ? item.id : undefined,
