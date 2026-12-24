@@ -4,23 +4,37 @@ import React, { useEffect, useRef, useState } from "react";
 import { MapPin, Loader2, X } from "lucide-react";
 
 export interface PlaceResult {
+  id?: number;
   name: string;
   displayName: string;
+  admin1?: string;
+  admin2?: string;
   state: string;
   country: string;
   countryCode: string;
+  country_code: string;
   lat: number;
   lon: number;
+  latitude: number;
+  longitude: number;
+  timezone?: string;
   tzOffset: number;
 }
 
-interface PlaceAutoCompleteProps {
-  value: string;
-  onChange: (val: string) => void;
+export interface PlaceAutoCompleteProps {
+  id?: string;
+  name?: string;
+  value?: string;
+  defaultValue?: string;
+  initialValue?: string;
+  onChange?: (val: string) => void;
   onSelect: (place: PlaceResult) => void;
   placeholder?: string;
   indiaOnly?: boolean;
+  required?: boolean;
+  disabled?: boolean;
   className?: string;
+  inputClassName?: string;
 }
 
 function getTzOffsetHours(timeZone?: string, fallbackLon = 82.5): number {
@@ -36,18 +50,33 @@ function getTzOffsetHours(timeZone?: string, fallbackLon = 82.5): number {
 }
 
 export function PlaceAutoComplete({
+  id,
+  name,
   value,
+  defaultValue,
+  initialValue,
   onChange,
   onSelect,
   placeholder = "Search any city, district or town in India...",
   indiaOnly = false,
+  required = false,
+  disabled = false,
   className = "",
+  inputClassName = "",
 }: PlaceAutoCompleteProps) {
+  const [internalVal, setInternalVal] = useState(defaultValue || initialValue || "");
+  const currentValue = value !== undefined ? value : internalVal;
+
   const [results, setResults] = useState<PlaceResult[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const wrapRef = useRef<HTMLDivElement>(null);
+
+  const updateValue = (next: string) => {
+    if (value === undefined) setInternalVal(next);
+    onChange?.(next);
+  };
 
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
@@ -58,7 +87,7 @@ export function PlaceAutoComplete({
   }, []);
 
   useEffect(() => {
-    const q = value.trim();
+    const q = currentValue.trim();
     if (q.length < 2) {
       setResults([]);
       setLoading(false);
@@ -85,22 +114,31 @@ export function PlaceAutoComplete({
           })
           .slice(0, 8)
           .map((item) => {
-            const name = String(item.name || "");
-            const admin2 = item.admin2 && item.admin2 !== name ? String(item.admin2) : "";
-            const state = String(item.admin1 || "");
+            const placeName = String(item.name || "");
+            const admin2 = item.admin2 && item.admin2 !== placeName ? String(item.admin2) : undefined;
+            const admin1 = item.admin1 ? String(item.admin1) : undefined;
             const country = String(item.country || "");
-            const parts = [name, admin2, state, country].filter(Boolean);
+            const cc = String(item.country_code || "IN");
             const lat = Number(item.latitude);
             const lon = Number(item.longitude);
+            const tz = item.timezone ? String(item.timezone) : undefined;
+            const parts = [placeName, admin2, admin1, country].filter(Boolean);
             return {
-              name,
+              id: typeof item.id === "number" ? item.id : undefined,
+              name: placeName,
               displayName: parts.join(", "),
-              state,
+              admin1,
+              admin2,
+              state: admin1 || "",
               country,
-              countryCode: String(item.country_code || "IN"),
+              countryCode: cc,
+              country_code: cc,
               lat,
               lon,
-              tzOffset: getTzOffsetHours(item.timezone ? String(item.timezone) : undefined, lon),
+              latitude: lat,
+              longitude: lon,
+              timezone: tz,
+              tzOffset: getTzOffsetHours(tz, lon),
             };
           });
 
@@ -118,10 +156,10 @@ export function PlaceAutoComplete({
       window.clearTimeout(timer);
       ctrl.abort();
     };
-  }, [value, indiaOnly]);
+  }, [currentValue, indiaOnly]);
 
   const pick = (place: PlaceResult) => {
-    onChange(place.displayName);
+    updateValue(place.displayName);
     onSelect(place);
     setOpen(false);
   };
@@ -147,10 +185,14 @@ export function PlaceAutoComplete({
       <div className="relative flex items-center">
         <MapPin className="w-4 h-4 text-[#7A1F2B] absolute left-3.5 pointer-events-none" />
         <input
+          id={id}
+          name={name}
           type="text"
-          value={value}
+          value={currentValue}
+          required={required}
+          disabled={disabled}
           onChange={(e) => {
-            onChange(e.target.value);
+            updateValue(e.target.value);
             setOpen(true);
           }}
           onFocus={() => results.length > 0 && setOpen(true)}
@@ -158,15 +200,15 @@ export function PlaceAutoComplete({
           placeholder={placeholder}
           autoComplete="off"
           aria-autocomplete="list"
-          className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-[#D8C29D] text-sm text-[#2E1F1A] placeholder:text-[#8C7466] focus:outline-none focus:border-[#7A1F2B]"
+          className={`w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-[#D8C29D] text-sm text-[#2E1F1A] placeholder:text-[#8C7466] focus:outline-none focus:border-[#7A1F2B] ${inputClassName}`}
         />
         {loading ? (
           <Loader2 className="w-4 h-4 text-[#B8862F] animate-spin absolute right-3" />
-        ) : value ? (
+        ) : currentValue ? (
           <button
             type="button"
             onClick={() => {
-              onChange("");
+              updateValue("");
               setResults([]);
               setOpen(false);
             }}
@@ -196,6 +238,7 @@ export function PlaceAutoComplete({
                 <span className="truncate">
                   <strong className="font-semibold">{r.name}</strong>
                   <span className="text-[#6B5447]">
+                    {r.admin2 ? `, ${r.admin2}` : ""}
                     {r.state ? `, ${r.state}` : ""}
                     {r.countryCode !== "IN" && r.country ? `, ${r.country}` : ""}
                   </span>
