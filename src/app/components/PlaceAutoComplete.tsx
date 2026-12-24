@@ -1,179 +1,205 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { MapPin, Loader2 } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { MapPin, Loader2, X } from "lucide-react";
 
-export interface Place {
-  id: number;
+export interface PlaceResult {
   name: string;
-  latitude: number;
-  longitude: number;
-  elevation?: number;
-  timezone: string;
+  displayName: string;
+  state: string;
   country: string;
-  country_code?: string;
-  admin1?: string;
-  admin2?: string;
+  countryCode: string;
+  lat: number;
+  lon: number;
+  tzOffset: number;
 }
 
 interface PlaceAutoCompleteProps {
-  id?: string;
-  initialValue?: string;
-  onSelect: (place: Place) => void;
+  value: string;
+  onChange: (val: string) => void;
+  onSelect: (place: PlaceResult) => void;
   placeholder?: string;
+  indiaOnly?: boolean;
   className?: string;
 }
 
-export default function PlaceAutoComplete({
-  id = "place-autocomplete",
-  initialValue = "",
+function getTzOffsetHours(timeZone?: string, fallbackLon = 82.5): number {
+  if (!timeZone) return Math.round((fallbackLon / 15) * 2) / 2;
+  try {
+    const now = new Date();
+    const utc = new Date(now.toLocaleString("en-US", { timeZone: "UTC" }));
+    const tz = new Date(now.toLocaleString("en-US", { timeZone }));
+    return (tz.getTime() - utc.getTime()) / 3600000;
+  } catch {
+    return 5.5;
+  }
+}
+
+export function PlaceAutoComplete({
+  value,
+  onChange,
   onSelect,
-  placeholder = "Search any Indian city, town or village...",
+  placeholder = "Search any city, district or town in India...",
+  indiaOnly = false,
   className = "",
 }: PlaceAutoCompleteProps) {
-  const [query, setQuery] = useState(initialValue);
-  const [results, setResults] = useState<Place[]>([]);
-  const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const [hasSelected, setHasSelected] = useState(Boolean(initialValue));
-  const wrapperRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (initialValue) {
-      setQuery(initialValue);
-      setHasSelected(true);
-    }
-  }, [initialValue]);
+  const [results, setResults] = useState<PlaceResult[]>([]);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(-1);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) setIsOpen(false);
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener("mousedown", onOutside);
     return () => document.removeEventListener("mousedown", onOutside);
   }, []);
 
   useEffect(() => {
-    if (hasSelected || query.trim().length < 2) {
+    const q = value.trim();
+    if (q.length < 2) {
       setResults([]);
-      setIsOpen(false);
+      setLoading(false);
       return;
     }
 
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setIsLoading(true);
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setLoading(true);
       try {
-        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
-          query.trim()
-        )}&count=15&language=en&format=json`;
-        const res = await fetch(url, { signal: controller.signal });
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=15&language=en&format=json`;
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error("Geocode failed");
         const data = await res.json();
-        const raw: Place[] = Array.isArray(data?.results) ? data.results : [];
+        const raw: Array<Record<string, unknown>> = Array.isArray(data?.results) ? data.results : [];
 
-        // India-first ranking so smaller Indian towns/tehsils always surface first
-        const sorted = [...raw].sort((a, b) => {
-          const aIn = a.country_code === "IN" ? 0 : 1;
-          const bIn = b.country_code === "IN" ? 0 : 1;
-          return aIn - bIn;
-        });
+        const mapped: PlaceResult[] = raw
+          .filter((item) => (!indiaOnly ? true : item.country_code === "IN"))
+          .sort((a, b) => {
+            const aIn = a.country_code === "IN" ? 1 : 0;
+            const bIn = b.country_code === "IN" ? 1 : 0;
+            if (aIn !== bIn) return bIn - aIn;
+            return (Number(b.population) || 0) - (Number(a.population) || 0);
+          })
+          .slice(0, 8)
+          .map((item) => {
+            const name = String(item.name || "");
+            const admin2 = item.admin2 && item.admin2 !== name ? String(item.admin2) : "";
+            const state = String(item.admin1 || "");
+            const country = String(item.country || "");
+            const parts = [name, admin2, state, country].filter(Boolean);
+            const lat = Number(item.latitude);
+            const lon = Number(item.longitude);
+            return {
+              name,
+              displayName: parts.join(", "),
+              state,
+              country,
+              countryCode: String(item.country_code || "IN"),
+              lat,
+              lon,
+              tzOffset: getTzOffsetHours(item.timezone ? String(item.timezone) : undefined, lon),
+            };
+          });
 
-        setResults(sorted.slice(0, 8));
-        setIsOpen(sorted.length > 0);
-        setActiveIndex(sorted.length > 0 ? 0 : -1);
-      } catch (err) {
-        if ((err as Error).name !== "AbortError") {
-          setResults([]);
-          setIsOpen(false);
-        }
+        setResults(mapped);
+        setActiveIdx(-1);
+        setOpen(mapped.length > 0);
+      } catch {
+        if (!ctrl.signal.aborted) setResults([]);
       } finally {
-        setIsLoading(false);
+        if (!ctrl.signal.aborted) setLoading(false);
       }
     }, 240);
 
     return () => {
-      clearTimeout(timer);
-      controller.abort();
+      window.clearTimeout(timer);
+      ctrl.abort();
     };
-  }, [query, hasSelected]);
+  }, [value, indiaOnly]);
 
-  const formatLabel = (p: Place) =>
-    [p.name, p.admin2 && p.admin2 !== p.name ? p.admin2 : "", p.admin1, p.country_code === "IN" ? "India" : p.country]
-      .filter(Boolean)
-      .join(", ");
-
-  const handleSelect = (place: Place) => {
-    setQuery(formatLabel(place));
-    setHasSelected(true);
-    setIsOpen(false);
+  const pick = (place: PlaceResult) => {
+    onChange(place.displayName);
     onSelect(place);
+    setOpen(false);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!isOpen || results.length === 0) return;
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!open || results.length === 0) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIndex((i) => (i + 1) % results.length);
+      setActiveIdx((i) => (i + 1) % results.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActiveIndex((i) => (i - 1 + results.length) % results.length);
-    } else if (e.key === "Enter" && activeIndex >= 0) {
+      setActiveIdx((i) => (i <= 0 ? results.length - 1 : i - 1));
+    } else if (e.key === "Enter" && activeIdx >= 0) {
       e.preventDefault();
-      handleSelect(results[activeIndex]);
+      pick(results[activeIdx]);
     } else if (e.key === "Escape") {
-      setIsOpen(false);
+      setOpen(false);
     }
   };
 
   return (
-    <div ref={wrapperRef} className="relative w-full">
-      <div className="relative">
-        <MapPin className="w-4 h-4 text-[var(--color-brand)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+    <div ref={wrapRef} className={`relative w-full ${className}`}>
+      <div className="relative flex items-center">
+        <MapPin className="w-4 h-4 text-[#7A1F2B] absolute left-3.5 pointer-events-none" />
         <input
-          id={id}
           type="text"
-          role="combobox"
-          aria-expanded={isOpen}
-          aria-autocomplete="list"
-          value={query}
+          value={value}
           onChange={(e) => {
-            setQuery(e.target.value);
-            setHasSelected(false);
+            onChange(e.target.value);
+            setOpen(true);
           }}
-          onKeyDown={handleKeyDown}
-          onFocus={() => results.length > 0 && !hasSelected && setIsOpen(true)}
+          onFocus={() => results.length > 0 && setOpen(true)}
+          onKeyDown={onKeyDown}
           placeholder={placeholder}
           autoComplete="off"
-          className={`w-full pl-9 pr-9 py-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] text-base sm:text-sm focus:outline-none focus:border-[var(--color-brand)] ${className}`}
+          aria-autocomplete="list"
+          className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-[#D8C29D] text-sm text-[#2E1F1A] placeholder:text-[#8C7466] focus:outline-none focus:border-[#7A1F2B]"
         />
-        {isLoading && (
-          <Loader2 className="w-4 h-4 text-[var(--color-brand)] animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
-        )}
+        {loading ? (
+          <Loader2 className="w-4 h-4 text-[#B8862F] animate-spin absolute right-3" />
+        ) : value ? (
+          <button
+            type="button"
+            onClick={() => {
+              onChange("");
+              setResults([]);
+              setOpen(false);
+            }}
+            aria-label="Clear location"
+            className="absolute right-3 text-[#8C7466] hover:text-[#7A1F2B]"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        ) : null}
       </div>
 
-      {isOpen && results.length > 0 && (
+      {open && results.length > 0 && (
         <ul
           role="listbox"
-          className="absolute left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-xl z-50 p-1.5 space-y-0.5"
+          className="absolute left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-white border border-[#DEC9A4] shadow-xl z-50 divide-y divide-[#F3E8D2]"
         >
-          {results.map((place, idx) => (
-            <li key={place.id} role="option" aria-selected={idx === activeIndex}>
+          {results.map((r, idx) => (
+            <li key={`${r.lat}-${r.lon}-${idx}`} role="option" aria-selected={idx === activeIdx}>
               <button
                 type="button"
-                onClick={() => handleSelect(place)}
-                className={`w-full text-left px-3 py-2 rounded-xl text-sm transition cursor-pointer flex items-center justify-between gap-2 ${
-                  idx === activeIndex
-                    ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)] font-semibold"
-                    : "text-[var(--color-text)] hover:bg-[var(--color-surface-tint)]"
+                onClick={() => pick(r)}
+                className={`w-full text-left px-3.5 py-2.5 text-xs sm:text-sm flex items-start gap-2 transition ${
+                  idx === activeIdx ? "bg-[#FBF6EC] text-[#7A1F2B]" : "hover:bg-[#FBF6EC]/70 text-[#2E1F1A]"
                 }`}
               >
-                <span className="truncate">{formatLabel(place)}</span>
-                {place.country_code === "IN" && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#2F6B4F]/12 text-[#2F6B4F] shrink-0">
-                    IN
+                <MapPin className="w-3.5 h-3.5 text-[#B8862F] shrink-0 mt-0.5" />
+                <span className="truncate">
+                  <strong className="font-semibold">{r.name}</strong>
+                  <span className="text-[#6B5447]">
+                    {r.state ? `, ${r.state}` : ""}
+                    {r.countryCode !== "IN" && r.country ? `, ${r.country}` : ""}
                   </span>
-                )}
+                </span>
               </button>
             </li>
           ))}
@@ -182,4 +208,6 @@ export default function PlaceAutoComplete({
     </div>
   );
 }
+
+export default PlaceAutoComplete;
 // END OF FILE
