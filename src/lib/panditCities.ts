@@ -11,6 +11,10 @@ export interface DoorstepCity {
   taglineEn: string;
   taglineHi: string;
   localities: string[];
+  areasEn: string[];
+  areasHi: string[];
+  leadTimeEn: string;
+  leadTimeHi: string;
   featured?: boolean;
 }
 
@@ -18,6 +22,8 @@ export interface DoorstepRitual {
   id: string;
   nameEn: string;
   nameHi: string;
+  titleEn: string;
+  titleHi: string;
   durationEn: string;
   durationHi: string;
   baseInr: number;
@@ -26,6 +32,7 @@ export interface DoorstepRitual {
   defaultPandits: number;
   descEn: string;
   descHi: string;
+  popular?: boolean;
 }
 
 const makeCity = (
@@ -52,7 +59,41 @@ const makeCity = (
   taglineEn: `Verified Vedic Pandits for Griha Pravesh, Satyanarayan Katha & Rudrabhishek in ${nameEn}.`,
   taglineHi: `${nameHi} में गृह प्रवेश, सत्यनारायण कथा एवं रुद्राभिषेक हेतु सत्यापित वैदिक पंडित।`,
   localities,
+  areasEn: localities,
+  areasHi: localities,
+  leadTimeEn: "24–48 hrs advance booking",
+  leadTimeHi: "24–48 घंटे पूर्व बुकिंग",
   featured,
+});
+
+const makeRitual = (
+  id: string,
+  nameEn: string,
+  nameHi: string,
+  durationEn: string,
+  durationHi: string,
+  baseInr: number,
+  samagriInr: number,
+  extraPanditInr: number,
+  defaultPandits: number,
+  descEn: string,
+  descHi: string,
+  popular = false
+): DoorstepRitual => ({
+  id,
+  nameEn,
+  nameHi,
+  titleEn: nameEn,
+  titleHi: nameHi,
+  durationEn,
+  durationHi,
+  baseInr,
+  samagriInr,
+  extraPanditInr,
+  defaultPandits,
+  descEn,
+  descHi,
+  popular,
 });
 
 export const DOORSTEP_CITIES: DoorstepCity[] = [
@@ -77,14 +118,14 @@ export const DOORSTEP_CITIES: DoorstepCity[] = [
 export const PAN_INDIA_QUICK_CITIES = DOORSTEP_CITIES.filter((c) => c.featured);
 
 export const DOORSTEP_RITUALS: DoorstepRitual[] = [
-  { id: "satyanarayan", nameEn: "Satyanarayan Katha & Havan", nameHi: "सत्यनारायण कथा एवं हवन", durationEn: "2–2.5 hrs", durationHi: "2–2.5 घंटे", baseInr: 2100, samagriInr: 1100, extraPanditInr: 1100, defaultPandits: 1, descEn: "Complete Katha, Kalash Sthapana & Purnahuti Havan.", descHi: "संपूर्ण कथा, कलश स्थापना एवं पूर्णाहुति हवन।" },
-  { id: "griha-pravesh", nameEn: "Griha Pravesh & Vastu Puja", nameHi: "गृह प्रवेश एवं वास्तु पूजन", durationEn: "3–4 hrs", durationHi: "3–4 घंटे", baseInr: 5100, samagriInr: 2100, extraPanditInr: 1500, defaultPandits: 2, descEn: "Dwar Puja, Vastu Shanti, Navagraha & Havan for new homes.", descHi: "नए घर हेतु द्वार पूजन, वास्तु शांति, नवग्रह एवं हवन।" },
-  { id: "rudrabhishek", nameEn: "Vedic Rudrabhishek", nameHi: "वैदिक रुद्राभिषेक", durationEn: "2.5–3 hrs", durationHi: "2.5–3 घंटे", baseInr: 3100, samagriInr: 1400, extraPanditInr: 1200, defaultPandits: 1, descEn: "Shukla Yajurveda Rudrashtadhyayi Abhishek & Shiv Archana.", descHi: "शुक्ल यजुर्वेद रुद्राष्टाध्यायी पाठ सहित वैदिक रुद्राभिषेक।" },
-  { id: "sunderkand", nameEn: "Sunderkand Path (Complete)", nameHi: "संपूर्ण सुंदरकांड पाठ", durationEn: "3 hrs", durationHi: "3 घंटे", baseInr: 3500, samagriInr: 1000, extraPanditInr: 1100, defaultPandits: 2, descEn: "Melodious Ramcharitmanas Sunderkand & Hanuman Aarti.", descHi: "सस्वर श्रीरामचरितमानस सुंदरकांड पाठ एवं हनुमान आरती।" },
-  { id: "akhand-ramayan", nameEn: "Akhand Ramayan Path", nameHi: "अखंड रामायण पाठ", durationEn: "24 hrs", durationHi: "24 घंटे", baseInr: 11000, samagriInr: 2500, extraPanditInr: 2100, defaultPandits: 3, descEn: "Uninterrupted 24-hour Ramcharitmanas recitation & Havan.", descHi: "24 घंटे का अखंड श्रीरामचरितमानस पाठ एवं पूर्णाहुति हवन।" },
-  { id: "namkaran", nameEn: "Namkaran Sanskar", nameHi: "नामकरण संस्कार", durationEn: "1.5–2 hrs", durationHi: "1.5–2 घंटे", baseInr: 2500, samagriInr: 1100, extraPanditInr: 1100, defaultPandits: 1, descEn: "Vedic naming ceremony with Janma Nakshatra Akshara.", descHi: "जन्म नक्षत्र के अनुसार शास्त्रोक्त नामकरण संस्कार।" },
-  { id: "mundan", nameEn: "Mundan Sanskar", nameHi: "मुंडन संस्कार", durationEn: "1.5–2 hrs", durationHi: "1.5–2 घंटे", baseInr: 2500, samagriInr: 1100, extraPanditInr: 1100, defaultPandits: 1, descEn: "Traditional Chudakarana Sanskar with Ganesh & Swasti Vachan.", descHi: "गणेश पूजन एवं स्वस्तिवाचन सहित पारंपरिक मुंडन संस्कार।" },
-  { id: "vastu-shanti", nameEn: "Navagraha & Vastu Shanti", nameHi: "नवग्रह एवं वास्तु शांति", durationEn: "3 hrs", durationHi: "3 घंटे", baseInr: 4500, samagriInr: 1800, extraPanditInr: 1500, defaultPandits: 2, descEn: "Complete Vastu Purush Mandala & Navagraha Shanti Havan.", descHi: "वास्तु पुरुष मंडल एवं नवग्रह शांति हेतु वैदिक हवन।" },
+  makeRitual("satyanarayan", "Satyanarayan Katha & Havan", "सत्यनारायण कथा एवं हवन", "2–2.5 hrs", "2–2.5 घंटे", 2100, 1100, 1100, 1, "Complete Katha, Kalash Sthapana & Purnahuti Havan.", "संपूर्ण कथा, कलश स्थापना एवं पूर्णाहुति हवन।", true),
+  makeRitual("griha-pravesh", "Griha Pravesh & Vastu Puja", "गृह प्रवेश एवं वास्तु पूजन", "3–4 hrs", "3–4 घंटे", 5100, 2100, 1500, 2, "Dwar Puja, Vastu Shanti, Navagraha & Havan for new homes.", "नए घर हेतु द्वार पूजन, वास्तु शांति, नवग्रह एवं हवन।", true),
+  makeRitual("rudrabhishek", "Vedic Rudrabhishek", "वैदिक रुद्राभिषेक", "2.5–3 hrs", "2.5–3 घंटे", 3100, 1400, 1200, 1, "Shukla Yajurveda Rudrashtadhyayi Abhishek & Shiv Archana.", "शुक्ल यजुर्वेद रुद्राष्टाध्यायी पाठ सहित वैदिक रुद्राभिषेक।", true),
+  makeRitual("sunderkand", "Sunderkand Path (Complete)", "संपूर्ण सुंदरकांड पाठ", "3 hrs", "3 घंटे", 3500, 1000, 1100, 2, "Melodious Ramcharitmanas Sunderkand & Hanuman Aarti.", "सस्वर श्रीरामचरितमानस सुंदरकांड पाठ एवं हनुमान आरती।"),
+  makeRitual("akhand-ramayan", "Akhand Ramayan Path", "अखंड रामायण पाठ", "24 hrs", "24 घंटे", 11000, 2500, 2100, 3, "Uninterrupted 24-hour Ramcharitmanas recitation & Havan.", "24 घंटे का अखंड श्रीरामचरितमानस पाठ एवं पूर्णाहुति हवन।"),
+  makeRitual("namkaran", "Namkaran Sanskar", "नामकरण संस्कार", "1.5–2 hrs", "1.5–2 घंटे", 2500, 1100, 1100, 1, "Vedic naming ceremony with Janma Nakshatra Akshara.", "जन्म नक्षत्र के अनुसार शास्त्रोक्त नामकरण संस्कार।"),
+  makeRitual("mundan", "Mundan Sanskar", "मुंडन संस्कार", "1.5–2 hrs", "1.5–2 घंटे", 2500, 1100, 1100, 1, "Traditional Chudakarana Sanskar with Ganesh & Swasti Vachan.", "गणेश पूजन एवं स्वस्तिवाचन सहित पारंपरिक मुंडन संस्कार।"),
+  makeRitual("vastu-shanti", "Navagraha & Vastu Shanti", "नवग्रह एवं वास्तु शांति", "3 hrs", "3 घंटे", 4500, 1800, 1500, 2, "Complete Vastu Purush Mandala & Navagraha Shanti Havan.", "वास्तु पुरुष मंडल एवं नवग्रह शांति हेतु वैदिक हवन।"),
 ];
 
 export function getPanditCity(slug: string): DoorstepCity | undefined {
