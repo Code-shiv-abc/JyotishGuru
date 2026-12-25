@@ -3,25 +3,23 @@ import { SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title:
-    "Book Pandit for Puja in Ayodhya, Lucknow, Gonda, Kanpur & Online E-Puja | JyotishGuru",
+    "Live Online E-Puja & Ayodhya Dham Sankalp Anushthan (Pan-India & NRI Worldwide) | Acharya Ravindra — Astro Vedam",
   description:
-    "Book verified Ayodhya Vedic Pandits for Satyanarayan Vrat Katha, Mahamrityunjaya Jaap, Griha Pravesh, Namkaran Sanskar, Rudrabhishek, and Navagraha Shanti at your doorstep (Ayodhya, Lucknow, Gonda, Kanpur) or via Live Online Video E-Puja worldwide.",
+    "Book authentic Live Online Video E-Puja and Ayodhya Dham Sankalp Anushthan with Acharya Shri Ravindra Shukla Shastri. Satyanarayan Katha, Rudrabhishek, Mahamrityunjaya Jaap & Navagraha Shanti for India, USA, UK, UAE & Canada with optional Ayodhya Prasad dispatch.",
   keywords: [
-    "Book Pandit in Lucknow",
-    "Book Pandit in Ayodhya",
-    "Book Pandit in Gonda",
-    "Book Pandit in Kanpur",
-    "Online Satyanarayan Puja booking",
+    "Online Vedic Puja India",
+    "NRI Online E-Puja USA UK UAE Canada",
+    "Ayodhya Dham Sankalp Anushthan",
+    "Live Online Satyanarayan Puja",
     "Mahamrityunjaya Jaap Ayodhya",
-    "Namkaran Puja Pandit",
-    "Griha Pravesh Pandit UP",
+    "Online Rudrabhishek Puja",
     "Acharya Shri Ravindra Shukla Shastri",
   ],
   alternates: { canonical: `${SITE_URL}/puja` },
   openGraph: {
-    title: "Book Verified Ayodhya Vedic Pandit — Doorstep & Live Online E-Puja",
+    title: "Live Online E-Puja & Ayodhya Dham Sankalp | Acharya Ravindra — Astro Vedam",
     description:
-      "Satyanarayan Katha, Griha Pravesh, Namkaran, Mahamrityunjaya Jaap & Dosha Nivaran with Acharya Shri Ravindra Shukla Shastri.",
+      "Shastrokta Vidhi Online Video E-Puja & Ayodhya Sankalp Anushthan for India and NRI families worldwide.",
     url: `${SITE_URL}/puja`,
     type: "website",
   },
