@@ -29,7 +29,10 @@ import {
 import type { MasaTradition } from "@/lib/visitorProfile";
 import PersonalWelcomeBar from "@/components/astrology/PersonalWelcomeBar";
 import LiveStatusAndDishaBar from "@/components/astrology/LiveStatusAndDishaBar";
-import UpcomingEventsAndHora from "@/components/astrology/UpcomingEventsAndHora";
+import dynamic from "next/dynamic";
+const UpcomingEventsAndHora = dynamic(() => import("@/components/astrology/UpcomingEventsAndHora"), {
+  ssr: false,
+});
 import DynamicIndiaCityPicker from "@/components/astrology/DynamicIndiaCityPicker";
 
 const getTodayIST = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
@@ -43,7 +46,7 @@ export default function HoroscopePage() {
   const { lang } = useLanguage();
   const isHi = lang === "hi";
 
-  const [dateStr, setDateStr] = useState(getTodayIST);
+  const [dateStr, setDateStr] = useState("");
   const [selectedCity, setSelectedCity] = useState<PanchangCity>(PANCHANG_CITIES[0]);
   const [tradition, setTradition] = useState<MasaTradition>("purnimanta");
   const [choghadiyaTab, setChoghadiyaTab] = useState<"day" | "night">("day");
@@ -53,8 +56,20 @@ export default function HoroscopePage() {
     setDateStr(getTodayIST());
   }, []);
 
-  const report = useMemo(() => computeDailyPanchang(dateStr, selectedCity), [dateStr, selectedCity]);
+  const report = useMemo(
+    () => (dateStr ? computeDailyPanchang(dateStr, selectedCity) : null),
+    [dateStr, selectedCity]
+  );
 
+  if (!report) {
+    return (
+      <div className="min-h-screen bg-[var(--color-bg)] pt-28 pb-24 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto rounded-3xl bg-[var(--color-surface)] border border-[var(--color-border)] p-8 text-center text-sm text-[var(--color-text-muted)]">
+          {isHi ? "आज का दृक् पंचांग एवं राशिफल तैयार हो रहा है..." : "Loading today's Drik Panchang & Rashifal..."}
+        </div>
+      </div>
+    );
+  }
   const activeMasa =
     tradition === "amanta"
       ? isHi
