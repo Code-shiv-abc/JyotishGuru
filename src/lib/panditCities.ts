@@ -7,18 +7,24 @@ export interface DoorstepCity {
   region: "North" | "West" | "South" | "East";
   lat: number;
   lon: number;
+  elevation: number;
+  utcOffsetMin: number;
+  tzLabel: string;
   tzOffset: number;
   taglineEn: string;
   taglineHi: string;
+  travelNoteEn: string;
+  travelNoteHi: string;
+  leadTimeEn: string;
+  leadTimeHi: string;
   localities: string[];
   areasEn: string[];
   areasHi: string[];
-  leadTimeEn: string;
-  leadTimeHi: string;
   featured?: boolean;
 }
 
 export interface DoorstepRitual {
+  sku: string;
   id: string;
   nameEn: string;
   nameHi: string;
@@ -26,6 +32,8 @@ export interface DoorstepRitual {
   titleHi: string;
   durationEn: string;
   durationHi: string;
+  dakshinaMin: number;
+  samagriAddon: number;
   baseInr: number;
   samagriInr: number;
   extraPanditInr: number;
@@ -55,19 +63,24 @@ const makeCity = (
   region,
   lat,
   lon,
+  elevation: 200,
+  utcOffsetMin: 330,
+  tzLabel: "IST",
   tzOffset: 5.5,
   taglineEn: `Verified Vedic Pandits for Griha Pravesh, Satyanarayan Katha & Rudrabhishek in ${nameEn}.`,
   taglineHi: `${nameHi} में गृह प्रवेश, सत्यनारायण कथा एवं रुद्राभिषेक हेतु सत्यापित वैदिक पंडित।`,
+  travelNoteEn: `Verified Shastrokta Vedic Pandits serving ${nameEn} & nearby areas.`,
+  travelNoteHi: `${nameHi} एवं निकटवर्ती क्षेत्रों में शास्त्रोक्त वैदिक पंडित उपलब्ध।`,
+  leadTimeEn: "24–48 hrs advance booking",
+  leadTimeHi: "24–48 घंटे पूर्व बुकिंग",
   localities,
   areasEn: localities,
   areasHi: localities,
-  leadTimeEn: "24–48 hrs advance booking",
-  leadTimeHi: "24–48 घंटे पूर्व बुकिंग",
   featured,
 });
 
 const makeRitual = (
-  id: string,
+  sku: string,
   nameEn: string,
   nameHi: string,
   durationEn: string,
@@ -80,13 +93,16 @@ const makeRitual = (
   descHi: string,
   popular = false
 ): DoorstepRitual => ({
-  id,
+  sku,
+  id: sku,
   nameEn,
   nameHi,
   titleEn: nameEn,
   titleHi: nameHi,
   durationEn,
   durationHi,
+  dakshinaMin: baseInr,
+  samagriAddon: samagriInr,
   baseInr,
   samagriInr,
   extraPanditInr,
@@ -128,35 +144,42 @@ export const DOORSTEP_RITUALS: DoorstepRitual[] = [
   makeRitual("vastu-shanti", "Navagraha & Vastu Shanti", "नवग्रह एवं वास्तु शांति", "3 hrs", "3 घंटे", 4500, 1800, 1500, 2, "Complete Vastu Purush Mandala & Navagraha Shanti Havan.", "वास्तु पुरुष मंडल एवं नवग्रह शांति हेतु वैदिक हवन।"),
 ];
 
-export function getPanditCity(slug: string): DoorstepCity | undefined {
+export function getPanditCity(slug?: string): DoorstepCity | undefined {
+  if (!slug) return undefined;
   return DOORSTEP_CITIES.find((c) => c.slug === slug.toLowerCase());
 }
 
 export const getCityBySlug = getPanditCity;
 
 export interface DoorstepBookingPayload {
-  requestId: string;
-  city: string;
-  state?: string;
-  locality?: string;
-  ritual: string;
+  cityName: string;
+  area?: string;
+  ritualName: string;
+  sku: string;
   panditCount: number;
-  includeSamagri: boolean;
-  totalInr: number;
+  withSamagri: boolean;
+  letAcharyaDecideDate: boolean;
   preferredDate?: string;
-  name: string;
+  yajmanName: string;
+  phone: string;
+  estimatedDakshina: number;
+  requestId?: string;
 }
 
-export async function submitDoorstepPanditBooking(payload: DoorstepBookingPayload): Promise<{ ok: boolean }> {
-  try {
-    if (typeof window !== "undefined") {
-      const key = "av_recent_bookings";
-      const prev = JSON.parse(localStorage.getItem(key) || "[]");
-      localStorage.setItem(key, JSON.stringify([{ ...payload, createdAt: new Date().toISOString() }, ...prev].slice(0, 5)));
-    }
-    return { ok: true };
-  } catch {
-    return { ok: false };
-  }
+export async function submitDoorstepPanditBooking(payload: DoorstepBookingPayload): Promise<string> {
+  const ref = payload.requestId || `AVP-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const msg = [
+    `Namaste Acharya Ji, I want to book a Doorstep Vedic Pandit.`,
+    `Booking Ref: ${ref}`,
+    `City: ${payload.cityName}${payload.area ? ` (${payload.area})` : ""}`,
+    `Ritual: ${payload.ritualName}`,
+    `Pandits: ${payload.panditCount}`,
+    `Samagri: ${payload.withSamagri ? "Pandit Brings Samagri" : "Self-arranged"}`,
+    `Date: ${payload.letAcharyaDecideDate ? "Let Acharya Ji suggest Shubh Muhurat" : payload.preferredDate || "Flexible"}`,
+    `Estimated Total: Rs. ${payload.estimatedDakshina.toLocaleString("en-IN")}`,
+    `Name: ${payload.yajmanName} | Phone: ${payload.phone}`,
+  ].join("\n");
+
+  return `https://wa.me/918009124454?text=${encodeURIComponent(msg)}`;
 }
 // END OF FILE
