@@ -34,26 +34,26 @@ const notoDevanagari = Noto_Sans_Devanagari({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "JyotishGuru | Acharya Shri Ravindra Shukla Shatri — Vedic Astrologer in Ayodhya Dham",
-    template: "%s | JyotishGuru",
+    default: "Acharya Ravindra — Astro Vedam | Vedic Astrology, Panchang & Pan-India Pandit",
+    template: "%s | Acharya Ravindra — Astro Vedam",
   },
   description:
-    "Consult Acharya Shri Ravindra Shukla Shatri, an expert Vedic Astrologer based in Ayodhya Dham, India. Services include Janam Kundali Reading, Ashtakoot Kundali Matching, and Horoscope Consultation.",
+    "Consult Acharya Shri Ravindra Shukla Shastri (Ayodhya Dham) for Parashari Janam Kundali, 36-Guna Matching, live Drik Panchang, Pan-India Doorstep Pandit & Online E-Puja worldwide.",
   keywords: [
-    "Vedic Astrology", "Ayodhya Dham", "Acharya Shri Ravindra Shukla Shatri",
-    "Janam Kundali in Hindi", "Kundali Matching", "JyotishGuru",
+    "Acharya Ravindra Astro Vedam", "Acharya Shri Ravindra Shukla Shastri",
+    "Vedic Astrology Ayodhya Dham", "Janam Kundali", "Kundali Matching",
+    "Book Pandit Pan India", "Online E-Puja NRI",
   ],
-  alternates: { canonical: SITE_URL },
   openGraph: {
-    title: "JyotishGuru | Acharya Shri Ravindra Shukla Shatri — Vedic Astrologer in Ayodhya Dham",
-    description: "Expert Vedic Astrology consultation in Ayodhya Dham with Acharya Shri Ravindra Shukla Shatri.",
+    title: "Acharya Ravindra — Astro Vedam | Vedic Astrology & Pan-India Pandit",
+    description: "Parashari Kundali, live Drik Panchang, Pan-India Doorstep Pandit & Live Online E-Puja by Acharya Shri Ravindra Shukla Shastri.",
     url: SITE_URL,
-    siteName: "JyotishGuru",
+    siteName: "Acharya Ravindra — Astro Vedam",
     locale: "en_IN",
     type: "website",
   },
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "JyotishGuru", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Astro Vedam", statusBarStyle: "default" },
 };
 
 export const viewport = { themeColor: "#FBF6EC" };
@@ -71,18 +71,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 {
                   "@type": "LocalBusiness",
                   "@id": `${SITE_URL}/#organization`,
-                  "name": "JyotishGuru",
+                  "name": "Acharya Ravindra — Astro Vedam",
                   "url": SITE_URL,
                   "telephone": "+91-80091-24454",
                   "email": "contact@jyotishguru.in",
-                  "priceRange": "₹500 - ₹1,500",
+                  "areaServed": ["India", "United States", "United Kingdom", "United Arab Emirates", "Canada"],
                   "address": { "@type": "PostalAddress", "addressLocality": "Ayodhya Dham", "addressRegion": "Uttar Pradesh", "addressCountry": "IN" },
                 },
                 {
                   "@type": "Person",
                   "@id": `${SITE_URL}/#person`,
-                  "name": "Acharya Shri Ravindra Shukla Shatri",
-                  "jobTitle": "Vedic Astrologer & Shastri",
+                  "name": "Acharya Shri Ravindra Shukla Shastri",
+                  "jobTitle": "Vedic Astrologer & Dharma Shastri",
                   "telephone": "+91-80091-24454",
                   "url": `${SITE_URL}/about`,
                   "worksFor": { "@id": `${SITE_URL}/#organization` },
@@ -106,3 +106,4 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     </html>
   );
 }
+// END OF FILE
