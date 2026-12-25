@@ -1,57 +1,81 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { track } from "@vercel/analytics";
 import {
-  Sparkles, Home, Video, Landmark, Clock, Users, CheckCircle2,
-  X, MessageCircle, ShieldCheck, ScrollText
+  Sparkles, Video, Landmark, Clock, Users, CheckCircle2,
+  X, MessageCircle, ShieldCheck, ScrollText, Globe, Package, ArrowRight,
 } from "lucide-react";
 import { useLanguage } from "@/app/components/ServiceWorkerRegister";
 import {
-  DOORSTEP_CITIES,
+  CURRENCY_OPTIONS,
+  PRASAD_DISPATCH_INR,
   PUJA_CATALOG,
+  formatDakshina,
+  generateOnlinePujaRequestId,
   submitPujaBooking,
+  type CurrencyCode,
   type PujaCategory,
   type PujaItem,
-  type PujaMode,
 } from "@/lib/pujaCatalog";
 
 export default function PujaBookingPage() {
   const { lang } = useLanguage();
   const isHi = lang === "hi";
 
-  const [mode, setMode] = useState<PujaMode>("doorstep");
+  const [mode, setMode] = useState<"online" | "ayodhya">("online");
+  const [currency, setCurrency] = useState<CurrencyCode>("INR");
   const [category, setCategory] = useState<"all" | PujaCategory>("all");
   const [selectedPuja, setSelectedPuja] = useState<PujaItem | null>(null);
-  const [withSamagri, setWithSamagri] = useState(true);
+  const [includePrasad, setIncludePrasad] = useState(true);
   const [devoteeName, setDevoteeName] = useState("");
   const [phone, setPhone] = useState("");
   const [gotra, setGotra] = useState("");
-  const [city, setCity] = useState(DOORSTEP_CITIES[0].en);
+  const [city, setCity] = useState("");
   const [preferredDate, setPreferredDate] = useState("");
   const [notes, setNotes] = useState("");
+
+  const activeCurrency = useMemo(
+    () => CURRENCY_OPTIONS.find((c) => c.code === currency) ?? CURRENCY_OPTIONS[0],
+    [currency]
+  );
+
+  const prasadFeeInr = activeCurrency.isInternational
+    ? PRASAD_DISPATCH_INR.international
+    : PRASAD_DISPATCH_INR.india;
 
   const filteredPujas = useMemo(
     () => (category === "all" ? PUJA_CATALOG : PUJA_CATALOG.filter((p) => p.category === category)),
     [category]
   );
 
-  const estimatedPrice = selectedPuja
-    ? selectedPuja.basePriceInr + (withSamagri && mode !== "online" ? selectedPuja.samagriAddOnInr : 0)
-    : 0;
+  const baseInr = selectedPuja ? selectedPuja.basePriceInr : 0;
+  const totalInr = selectedPuja ? baseInr + (includePrasad ? prasadFeeInr : 0) : 0;
 
   const handleConfirmBooking = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPuja || !devoteeName.trim() || !phone.trim()) return;
+    const requestId = generateOnlinePujaRequestId();
+    track("online_puja_request", {
+      sku: selectedPuja.sku,
+      mode,
+      currency,
+      prasad: includePrasad,
+    });
     const { whatsappUrl } = submitPujaBooking({
+      requestId,
       sku: selectedPuja.sku,
       pujaName: isHi ? selectedPuja.nameHi : selectedPuja.nameEn,
       mode,
-      withSamagri: mode === "online" ? false : withSamagri,
-      estimatedInr: estimatedPrice,
+      withSamagri: mode === "ayodhya",
+      includePrasad,
+      currency,
+      estimatedInr: totalInr,
       devoteeName: devoteeName.trim(),
       phone: phone.trim(),
       gotra: gotra.trim(),
-      city: mode === "online" ? `Online (${city || "Global / India"})` : mode === "ayodhya" ? "Ayodhya Dham Sankalp" : city,
+      city: city.trim() || activeCurrency.labelEn,
       preferredDate,
       notes: notes.trim(),
     });
@@ -59,30 +83,58 @@ export default function PujaBookingPage() {
   };
 
   return (
-    <main className="w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 sm:py-14 space-y-8">
-      {/* Hero Header */}
+    <main className="w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 sm:py-14 space-y-7">
+      {/* Hero & NRI Region Selector */}
       <section className="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-sm space-y-5">
         <div className="max-w-3xl space-y-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[var(--color-brand-soft)] text-[var(--color-brand)] border border-[#dfbfc4]">
             <Sparkles className="w-3.5 h-3.5" />
-            {isHi ? "अयोध्या धाम वैदिक परंपरा • आचार्य श्री रविन्द्र शुक्ल शास्त्री" : "Ayodhya Dham Vedic Lineage • Acharya Shri Ravindra Shukla Shastri"}
+            {isHi ? "अयोध्या धाम से लाइव • आचार्य श्री रविन्द्र शुक्ल शास्त्री" : "Live from Ayodhya Dham • Acharya Shri Ravindra Shukla Shastri"}
           </span>
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[var(--color-text)] leading-tight">
-            {isHi ? "पंडित जी एवं वैदिक पूजा बुकिंग" : "Book Verified Vedic Pandit for Puja"}
+            {isHi ? "ऑनलाइन ई-पूजा एवं अयोध्या संकल्प अनुष्ठान" : "Live Online E-Puja & Ayodhya Sankalp"}
           </h1>
           <p className="text-sm sm:text-base text-[var(--color-text-muted)] leading-relaxed">
             {isHi
-              ? "लखनऊ, गोंडा, कानपुर, अयोध्या धाम व निकटवर्ती शहरों में घर पर शास्त्रीय पूजा, अथवा विश्वभर से लाइव ऑनलाइन वीडियो ई-पूजा एवं अयोध्या संकल्प अनुष्ठान।"
-              : "Authentic Shastrokta Vidhi doorstep rituals in Ayodhya, Lucknow, Gonda, Kanpur & UP, plus Live Online Video E-Puja worldwide and Ayodhya Dham Sankalp Anushthan."}
+              ? "भारत एवं विदेश (USA, UK, UAE, Canada) से लाइव वीडियो ई-पूजा या आपके नाम-गोत्र से अयोध्या धाम में शास्त्रीय अनुष्ठान — वैकल्पिक अयोध्या प्रसाद डिस्पैच के साथ।"
+              : "Join live via Zoom/WhatsApp Video or book a Name & Gotra Sankalp Anushthan performed in Ayodhya Dham — serving Pan-India & NRI families worldwide with optional Prasad dispatch."}
           </p>
         </div>
 
-        {/* 3-Mode Selector */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {/* Pan-India + NRI Currency & Timezone Selector */}
+        <div className="rounded-2xl bg-[var(--color-surface-tint)] border border-[var(--color-border)] p-3.5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-bold text-[var(--color-brand)]">
+              <Globe className="w-3.5 h-3.5" />
+              {isHi ? "अपना क्षेत्र एवं मुद्रा चुनें (Pan-India & NRI):" : "Select Region & Currency (Pan-India & NRI):"}
+            </span>
+            <span className="text-[11px] text-[var(--color-text-muted)]">
+              {isHi ? `समय क्षेत्र: ${activeCurrency.tzHint}` : `Timezone: ${activeCurrency.tzHint}`}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {CURRENCY_OPTIONS.map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                onClick={() => setCurrency(opt.code)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                  currency === opt.code
+                    ? "btn-primary border-transparent"
+                    : "bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-brand)]"
+                }`}
+              >
+                {isHi ? opt.labelHi : opt.labelEn}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 2-Mode Online / Ayodhya Selector */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {([
-            { id: "doorstep", icon: Home, en: "Doorstep Home Puja", hi: "घर पर पूजा (Doorstep)", subEn: "Ayodhya, Lucknow, Gonda, Kanpur & UP", subHi: "अयोध्या, लखनऊ, गोंडा, कानपुर व उ.प्र." },
-            { id: "online", icon: Video, en: "Live Online Video E-Puja", hi: "लाइव ऑनलाइन वीडियो पूजा", subEn: "India & NRI Worldwide (Zoom / WhatsApp)", subHi: "भारत व विदेश (NRI) हेतु लाइव वीडियो" },
-            { id: "ayodhya", icon: Landmark, en: "Ayodhya Dham Sankalp", hi: "अयोध्या धाम संकल्प अनुष्ठान", subEn: "Performed in Ayodhya with Name & Gotra", subHi: "आपके नाम-गोत्र से अयोध्या में अनुष्ठान" },
+            { id: "online", icon: Video, en: "Live Online Video E-Puja", hi: "लाइव ऑनलाइन वीडियो ई-पूजा", subEn: "Join live on Zoom / WhatsApp from India or abroad", subHi: "भारत या विदेश से Zoom / WhatsApp वीडियो पर लाइव जुड़ें" },
+            { id: "ayodhya", icon: Landmark, en: "Ayodhya Dham Sankalp Anushthan", hi: "अयोध्या धाम संकल्प अनुष्ठान", subEn: "Performed in Ayodhya with your Name & Gotra + Video Clips", subHi: "आपके नाम-गोत्र से अयोध्या में अनुष्ठान + वीडियो क्लिप्स" },
           ] as const).map((m) => (
             <button
               key={m.id}
@@ -103,9 +155,16 @@ export default function PujaBookingPage() {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 border-t border-[var(--color-border)] text-xs font-semibold text-[var(--color-success)]">
-          <span className="inline-flex items-center gap-1"><ShieldCheck className="w-4 h-4" /> {isHi ? "कोई अग्रिम शुल्क नहीं — मुहूर्त पुष्टि के बाद दक्षिणा" : "Zero Upfront Fee — Pay After Muhurat Confirmation"}</span>
-          <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> {isHi ? "वैकल्पिक संपूर्ण पूजा सामग्री" : "Optional Complete Puja Samagri"}</span>
+        {/* Cross-link to Doorstep Pandit Hub + Trust Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--color-border)] text-xs">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-semibold text-[var(--color-success)]">
+            <span className="inline-flex items-center gap-1"><ShieldCheck className="w-4 h-4" /> {isHi ? "कोई अग्रिम शुल्क नहीं — मुहूर्त पुष्टि के बाद दक्षिणा" : "Zero Upfront Fee — Pay After Muhurat Confirmation"}</span>
+            <span className="inline-flex items-center gap-1"><Package className="w-4 h-4" /> {isHi ? "अयोध्या प्रसाद कूरियर उपलब्ध" : "Optional Ayodhya Prasad Dispatch"}</span>
+          </div>
+          <Link href="/book-pandit" className="inline-flex items-center gap-1 font-bold text-[var(--color-brand)] hover:underline">
+            {isHi ? "घर पर पंडित जी बुलाएँ (Pan-India)" : "Need an In-Person Pandit at Home? Book Doorstep"}
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </section>
 
@@ -114,7 +173,7 @@ export default function PujaBookingPage() {
         {([
           ["all", "All Pujas (12)", "सभी पूजाएँ (12)"],
           ["sanskar", "Home & Sanskar", "गृह एवं संस्कार"],
-          ["health", "Health & Shiv Puja", "स्वास्थ्य एवं शिव पूजा"],
+          ["health", "Shiv & Devotion", "शिव एवं भक्ति"],
           ["dosha", "Dosha Nivaran", "दोष निवारण"],
           ["prosperity", "Business & Prosperity", "व्यापार एवं समृद्धि"],
         ] as const).map(([id, en, hi]) => (
@@ -143,7 +202,7 @@ export default function PujaBookingPage() {
                   {isHi ? puja.nameHi : puja.nameEn}
                 </h2>
                 <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--color-success-bg)] text-[var(--color-success)] border border-[#b7d9c7]">
-                  ₹{puja.basePriceInr.toLocaleString("en-IN")}+
+                  {formatDakshina(puja.basePriceInr, currency)}
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-[var(--color-text-muted)] leading-relaxed">
@@ -154,32 +213,31 @@ export default function PujaBookingPage() {
                 <span className="inline-flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {puja.pandits} {isHi ? "वैदिक पंडित" : puja.pandits > 1 ? "Vedic Pandits" : "Vedic Pandit"}</span>
               </div>
             </div>
-
             <button
               type="button"
               onClick={() => setSelectedPuja(puja)}
               className="btn-primary w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2"
             >
               <ScrollText className="w-4 h-4" />
-              {isHi ? "बुकिंग व सामग्री सूची देखें" : "Book & View Samagri List"}
+              {isHi ? "विधि, दक्षिणा व बुकिंग देखें" : "View Vidhi, Dakshina & Book"}
             </button>
           </article>
         ))}
       </section>
 
-      {/* Booking & Samagri Modal */}
+      {/* Booking & Itemized Quote Modal */}
       {selectedPuja && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl max-w-2xl w-full p-5 sm:p-7 max-h-[90vh] overflow-y-auto shadow-2xl space-y-5">
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--color-border)] pb-4">
+          <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl max-w-2xl w-full p-5 sm:p-7 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[var(--color-border)] pb-3">
               <div>
                 <h2 className="font-serif text-2xl font-bold text-[var(--color-brand)]">
                   {isHi ? selectedPuja.nameHi : selectedPuja.nameEn}
                 </h2>
                 <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-                  {isHi ? "सांकेतिक दक्षिणा:" : "Indicative Dakshina:"}{" "}
-                  <strong className="text-[var(--color-text)] text-sm">₹{estimatedPrice.toLocaleString("en-IN")}</strong>{" "}
-                  ({isHi ? "कोई अग्रिम शुल्क नहीं" : "Zero upfront fee"})
+                  {mode === "ayodhya"
+                    ? (isHi ? "अयोध्या धाम संकल्प अनुष्ठान" : "Ayodhya Dham Sankalp Anushthan")
+                    : (isHi ? "लाइव ऑनलाइन वीडियो ई-पूजा" : "Live Online Video E-Puja")} • {activeCurrency.tzHint}
                 </p>
               </div>
               <button type="button" onClick={() => setSelectedPuja(null)} className="p-2 rounded-full bg-[var(--color-surface-tint)] text-[var(--color-text)]" aria-label="Close">
@@ -187,10 +245,10 @@ export default function PujaBookingPage() {
               </button>
             </div>
 
-            {/* Free Samagri Checklist Preview */}
-            <div className="rounded-2xl bg-[var(--color-surface-tint)] border border-[var(--color-border)] p-4 space-y-2">
+            {/* Samagri / Vidhi Preview */}
+            <div className="rounded-2xl bg-[var(--color-surface-tint)] border border-[var(--color-border)] p-3.5 space-y-2">
               <div className="text-xs font-bold text-[var(--color-brand)]">
-                {isHi ? "प्रमुख पूजा सामग्री सूची (निःशुल्क मार्गदर्शिका):" : "Essential Puja Samagri Checklist:"}
+                {isHi ? "पूजा सामग्री एवं विधि विवरण:" : "Samagri & Ritual Inclusions:"}
               </div>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[var(--color-text)]">
                 {(isHi ? selectedPuja.samagriHi : selectedPuja.samagriEn).map((item, i) => (
@@ -202,16 +260,34 @@ export default function PujaBookingPage() {
               </ul>
             </div>
 
-            {/* Booking Form */}
+            {/* Itemized Dakshina Breakdown (A02) */}
+            <div className="rounded-2xl bg-[var(--color-brand-soft)]/50 border border-[var(--color-border)] p-3.5 text-xs space-y-1.5">
+              <div className="flex justify-between">
+                <span>{isHi ? "आधार ऑनलाइन / अयोध्या दक्षिणा:" : "Base Online / Ayodhya Dakshina:"}</span>
+                <strong>{formatDakshina(baseInr, currency)}</strong>
+              </div>
+              <div className="flex justify-between">
+                <span>{isHi ? "अयोध्या अभिमंत्रित प्रसाद डिस्पैच:" : "Ayodhya Energized Prasad Dispatch:"}</span>
+                <strong>{includePrasad ? `+${formatDakshina(prasadFeeInr, currency)}` : (isHi ? "वैकल्पिक (₹0)" : "Not selected")}</strong>
+              </div>
+              <div className="flex justify-between pt-1.5 border-t border-[var(--color-border)] text-sm font-bold text-[var(--color-brand)]">
+                <span>{isHi ? "कुल सांकेतिक दक्षिणा:" : "Indicative Total:"}</span>
+                <span>
+                  {formatDakshina(totalInr, currency)}
+                  {currency !== "INR" && <span className="text-[11px] font-normal text-[var(--color-text-muted)]"> (≈ ₹{totalInr.toLocaleString("en-IN")})</span>}
+                </span>
+              </div>
+            </div>
+
             <form onSubmit={handleConfirmBooking} className="space-y-3 text-xs">
-              {mode !== "online" && (
-                <label className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-surface-tint)] border border-[var(--color-border)] cursor-pointer">
-                  <span className="font-semibold text-[var(--color-text)]">
-                    {isHi ? `संपूर्ण पूजा सामग्री साथ लाएं (+₹${selectedPuja.samagriAddOnInr})` : `Include Complete Puja Samagri (+₹${selectedPuja.samagriAddOnInr})`}
-                  </span>
-                  <input type="checkbox" checked={withSamagri} onChange={(e) => setWithSamagri(e.target.checked)} className="w-4 h-4 accent-[#7A1F2B]" />
-                </label>
-              )}
+              <label className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-surface-tint)] border border-[var(--color-border)] cursor-pointer">
+                <span className="font-semibold text-[var(--color-text)]">
+                  {isHi
+                    ? `अयोध्या प्रसाद कूरियर द्वारा मँगवाएँ (+${formatDakshina(prasadFeeInr, currency)})`
+                    : `Dispatch Ayodhya Energized Prasad (+${formatDakshina(prasadFeeInr, currency)})`}
+                </span>
+                <input type="checkbox" checked={includePrasad} onChange={(e) => setIncludePrasad(e.target.checked)} className="w-4 h-4 accent-[#7A1F2B]" />
+              </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="space-y-1">
@@ -219,8 +295,8 @@ export default function PujaBookingPage() {
                   <input required type="text" value={devoteeName} onChange={(e) => setDevoteeName(e.target.value)} className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2" />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--color-accent-text)]">{isHi ? "WhatsApp मोबाइल *" : "WhatsApp Phone *"}</span>
-                  <input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2" />
+                  <span className="font-semibold text-[var(--color-accent-text)]">{isHi ? "WhatsApp नंबर (कंट्री कोड सहित) *" : "WhatsApp Number (with Country Code) *"}</span>
+                  <input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={currency === "INR" ? "+91 98XXXXXXXX" : "+1 / +44 / +971 ..."} className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2" />
                 </label>
                 <label className="space-y-1">
                   <span className="font-semibold text-[var(--color-accent-text)]">{isHi ? "गोत्र (वैकल्पिक)" : "Gotra (Optional)"}</span>
@@ -232,28 +308,20 @@ export default function PujaBookingPage() {
                 </label>
               </div>
 
-              {mode === "doorstep" ? (
-                <label className="block space-y-1">
-                  <span className="font-semibold text-[var(--color-accent-text)]">{isHi ? "शहर चुनें (घर पर पूजा)" : "Select Doorstep City"}</span>
-                  <select value={city} onChange={(e) => setCity(e.target.value)} className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2">
-                    {DOORSTEP_CITIES.map((c) => <option key={c.en} value={c.en}>{isHi ? c.hi : c.en}</option>)}
-                  </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--color-accent-text)]">{isHi ? "शहर एवं देश (मुहूर्त समय हेतु)" : "City & Country (For Timezone)"}</span>
+                  <input type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Mumbai / New Jersey / London / Dubai" className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2" />
                 </label>
-              ) : mode === "online" ? (
-                <label className="block space-y-1">
-                  <span className="font-semibold text-[var(--color-accent-text)]">{isHi ? "आपका शहर / देश (ऑनलाइन समय हेतु)" : "Your City / Country (For Timezone)"}</span>
-                  <input type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Mumbai / London / New Jersey" className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2" />
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--color-accent-text)]">{isHi ? "विशेष विवरण (वैकल्पिक)" : "Notes / Sankalp Names (Optional)"}</span>
+                  <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={isHi ? "परिवार के सदस्यों के नाम या समय..." : "Family member names or preferred slot..."} className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2" />
                 </label>
-              ) : null}
-
-              <label className="block space-y-1">
-                <span className="font-semibold text-[var(--color-accent-text)]">{isHi ? "विशेष विवरण (वैकल्पिक)" : "Additional Notes (Optional)"}</span>
-                <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={isHi ? "पता या मुहूर्त संबंधी प्रश्न..." : "Address locality or Muhurat question..."} className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2" />
-              </label>
+              </div>
 
               <button type="submit" className="btn-primary w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
                 <MessageCircle className="w-4 h-4" />
-                {isHi ? "WhatsApp पर पूजा एवं मुहूर्त कन्फर्म करें" : "Confirm Puja & Muhurat on WhatsApp"}
+                {isHi ? "WhatsApp पर ऑनलाइन पूजा व मुहूर्त कन्फर्म करें" : "Confirm Online Puja & Muhurat on WhatsApp"}
               </button>
             </form>
           </div>
