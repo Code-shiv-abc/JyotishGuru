@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
+import { track } from "@vercel/analytics";
 import {
-  Menu, X, Languages, ChevronDown, Compass,
-  HeartHandshake, BookOpen, ScrollText, ArrowUpRight, Hexagon,
+  Menu, X, Languages, ChevronDown, Compass, HeartHandshake,
+  BookOpen, ScrollText, ArrowUpRight, Hexagon, MessageCircle,
 } from "lucide-react";
 import { useLanguage } from "./ServiceWorkerRegister";
 import HavanKundIcon from "@/components/icons/HavanKundIcon";
@@ -30,9 +31,9 @@ const PRIMARY_LINKS = [
 ];
 
 const VEDIC_TOOLS = [
-  { href: "/kundali", en: "Free Janam Kundali (D1–D60)", hi: "निःशुल्क जन्म कुंडली (D1–D60)", descEn: "Lagna, Navamsha & Vimshottari Dasha", descHi: "लग्न, नवमांश व विंशोत्तरी दशा", icon: Compass },
+  { href: "/kundali", en: "Free Janam Kundali (D1-D60)", hi: "निःशुल्क जन्म कुंडली (D1-D60)", descEn: "Lagna, Navamsha & Vimshottari Dasha", descHi: "लग्न, नवमांश व विंशोत्तरी दशा", icon: Compass },
   { href: "/kundali-matching", en: "36-Guna Kundali Matching", hi: "विवाह 36-गुण मिलान", descEn: "Ashtakoot Milan & Manglik check", descHi: "अष्टकूट मिलान व मांगलिक विचार", icon: HeartHandshake },
-  { href: "/services", en: "All Astrology Services", hi: "सभी ज्योतिष सेवाएँ", descEn: "Vastu, career, marriage & remedies", descHi: "वास्तु, करियर, विवाह एवं उपाय", icon: ScrollText },
+  { href: "/services", en: "All Vedic Services", hi: "सभी वैदिक सेवाएँ", descEn: "Vastu, career, marriage & remedies", descHi: "वास्तु, करियर, विवाह एवं उपाय", icon: ScrollText },
   { href: "/blog", en: "Vedic Guides & Blog", hi: "वैदिक लेख एवं ज्ञान", descEn: "Parashari Jyotish & Shastra articles", descHi: "पाराशरी ज्योतिष एवं शास्त्र ज्ञान", icon: BookOpen },
 ];
 
@@ -43,12 +44,18 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const isToolActive = VEDIC_TOOLS.some((t) => pathname?.startsWith(t.href));
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 14);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(100, Math.round((y / max) * 100)) : 0);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -60,11 +67,18 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setToolsOpen(false); setIsOpen(false); } };
-    const onOutside = (e: MouseEvent) => { if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setToolsOpen(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setToolsOpen(false); setIsOpen(false); }
+    };
+    const onOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setToolsOpen(false);
+    };
     window.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onOutside);
-    return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onOutside); };
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onOutside);
+    };
   }, []);
 
   useEffect(() => {
@@ -74,21 +88,33 @@ export default function Navbar() {
 
   return (
     <>
-      <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-200 ${scrolled ? "bg-[var(--color-surface)]/95 backdrop-blur-md border-b border-[var(--color-border)] shadow-sm py-2" : "bg-[var(--color-bg)]/90 backdrop-blur-sm border-b border-transparent py-3"}`}>
+      <header
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-200 ${
+          scrolled
+            ? "bg-[var(--color-surface)]/95 backdrop-blur-md border-b border-[var(--color-border)] shadow-sm py-1.5"
+            : "bg-[var(--color-bg)]/92 backdrop-blur-sm border-b border-transparent py-2.5"
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-14 gap-2">
-          <Link href="/" className="inline-flex items-center gap-2.5 shrink-0" onClick={() => setIsOpen(false)}>
-            <img src="/logo-mark.png alt="Acharya Ravindra — Astro Vedam" className="w-10 h-10 object-contain shrink-0" />
+          {/* Flagship Brand Lockup */}
+          <Link href="/" className="inline-flex items-center gap-2.5 shrink-0 group" onClick={() => setIsOpen(false)}>
+            <img
+              src="/logo-mark.png"
+              alt="Acharya Ravindra - Astro Vedam"
+              className="w-11 h-11 object-contain shrink-0 drop-shadow-sm group-hover:scale-105 transition-transform"
+            />
             <span className="flex flex-col leading-none">
-              <span className="font-serif font-bold text-lg sm:text-xl text-[var(--color-text)] tracking-tight">
-                {isHi ? "आचार्य रविन्द्र" : "Astro Vedam"}
+              <span className="font-serif font-bold text-lg sm:text-xl text-[var(--color-brand)] tracking-tight">
+                {isHi ? "आचार्य रविन्द्र" : "Acharya Ravindra"}
               </span>
-              <span className="text-[10px] font-semibold tracking-wider uppercase text-[var(--color-accent-text)] mt-0.5 hidden sm:block">
-                {isHi ? "एस्ट्रो वेदम • अयोध्या धाम" : "Acharya Ravindra • Ayodhya"}
+              <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--color-accent-text)] mt-0.5">
+                {isHi ? "एस्ट्रो वेदम • अयोध्या धाम" : "Astro Vedam • Ayodhya"}
               </span>
             </span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-0.5" aria-label="Primary Navigation">
+          {/* Desktop Primary Nav */}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
             {PRIMARY_LINKS.map((link) => {
               const active = pathname?.startsWith(link.href);
               return (
@@ -96,7 +122,9 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition ${
-                    active ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)] font-bold" : "text-[var(--color-text)] hover:text-[var(--color-brand)] hover:bg-[var(--color-surface-tint)]"
+                    active
+                      ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)] font-bold shadow-xs"
+                      : "text-[var(--color-text)] hover:text-[var(--color-brand)] hover:bg-[var(--color-surface-tint)]"
                   }`}
                 >
                   {link.icon === "havan" && <HavanKundIcon className="w-4 h-4 shrink-0" />}
@@ -107,13 +135,16 @@ export default function Navbar() {
               );
             })}
 
+            {/* Dynamic Vedic Tools Dropdown */}
             <div ref={dropdownRef} className="relative" onMouseEnter={() => setToolsOpen(true)} onMouseLeave={() => setToolsOpen(false)}>
               <button
                 type="button"
                 aria-expanded={toolsOpen}
                 onClick={() => setToolsOpen((v) => !v)}
                 className={`inline-flex items-center gap-1 px-3 py-2 rounded-full text-sm font-medium transition cursor-pointer ${
-                  isToolActive || toolsOpen ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)] font-bold" : "text-[var(--color-text)] hover:text-[var(--color-brand)] hover:bg-[var(--color-surface-tint)]"
+                  isToolActive || toolsOpen
+                    ? "bg-[var(--color-brand-soft)] text-[var(--color-brand)] font-bold"
+                    : "text-[var(--color-text)] hover:text-[var(--color-brand)] hover:bg-[var(--color-surface-tint)]"
                 }`}
               >
                 <span>{isHi ? "वैदिक टूल्स" : "Tools"}</span>
@@ -122,7 +153,7 @@ export default function Navbar() {
 
               {toolsOpen && (
                 <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-80 z-50" role="menu">
-                  <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-xl p-2 space-y-0.5">
+                  <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-xl p-2 space-y-1">
                     {VEDIC_TOOLS.map((t) => {
                       const Icon = t.icon;
                       return (
@@ -137,6 +168,15 @@ export default function Navbar() {
                         </Link>
                       );
                     })}
+                    <a
+                      href="https://wa.me/918009124454?text=Namaste%20Acharya%20Ji%2C%20I%20need%20Vedic%20guidance."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between px-3 py-2 mt-1 rounded-xl bg-[var(--color-brand-soft)] text-[var(--color-brand)] text-xs font-bold"
+                    >
+                      <span className="inline-flex items-center gap-1.5"><MessageCircle className="w-3.5 h-3.5" />{isHi ? "अयोध्या कार्यालय WhatsApp" : "Ayodhya Office WhatsApp"}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
                   </div>
                 </div>
               )}
@@ -147,32 +187,42 @@ export default function Navbar() {
             </Link>
           </nav>
 
+          {/* Desktop Actions */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
             <div role="group" aria-label="Language" className="inline-flex items-center bg-[var(--color-surface-tint)] border border-[var(--color-border)] rounded-full p-0.5 text-xs font-bold">
               <button type="button" onClick={() => setLang("en")} className={`px-2.5 py-1 rounded-full transition cursor-pointer ${lang === "en" ? "bg-[var(--color-brand)] text-white" : "text-[var(--color-text-muted)]"}`}>EN</button>
               <button type="button" onClick={() => setLang("hi")} className={`px-2.5 py-1 rounded-full transition cursor-pointer ${lang === "hi" ? "bg-[var(--color-brand)] text-white" : "text-[var(--color-text-muted)]"}`}>हिन्दी</button>
             </div>
-            <Link href="/book" className="btn-primary inline-flex items-center gap-1 px-4 py-2 rounded-full text-sm font-bold">
+            <Link href="/book" onClick={() => track("navbar_consult_click")} className="btn-primary inline-flex items-center gap-1 px-4 py-2 rounded-full text-sm font-bold shadow-xs">
               <span>{isHi ? "परामर्श" : "Consult"}</span>
               <ArrowUpRight className="w-4 h-4" />
             </Link>
           </div>
 
+          {/* Mobile Controls */}
           <div className="lg:hidden flex items-center gap-2 shrink-0">
             <button type="button" onClick={() => setLang(lang === "en" ? "hi" : "en")} aria-label="Switch language" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-brand)]">
               <Languages className="w-3.5 h-3.5" />
               <span>{isHi ? "EN" : "हिन्दी"}</span>
             </button>
-            <button type="button" onClick={() => setIsOpen((v) => !v)} aria-label="Toggle menu" className="p-2 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)]">
+            <button type="button" onClick={() => setIsOpen((v) => !v)} aria-label="Toggle navigation menu" className="p-2 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)]">
               {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
+
+        {/* Live Scroll-Progress Gold Hairline */}
+        <div aria-hidden="true" className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-[#7A1F2B] via-[#C9A84C] to-[#F3D27A] transition-all duration-150" style={{ width: `${progress}%` }} />
       </header>
 
+      {/* Flagship Mobile Drawer */}
       {isOpen && (
         <div className="fixed inset-0 z-40 bg-[var(--color-bg)] pt-22 pb-28 px-5 overflow-y-auto lg:hidden">
           <div className="max-w-md mx-auto space-y-4">
+            <div className="rounded-2xl bg-[#F7ECD6] border border-[#C9A84C]/60 p-3 flex justify-center shadow-xs">
+              <img src="/logo-full.png" alt="Acharya Ravindra - Astro Vedam" className="h-16 w-auto object-contain" />
+            </div>
+
             <div className="grid grid-cols-2 gap-2.5">
               <Link href="/puja" onClick={() => setIsOpen(false)} className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-[var(--color-brand)] text-white font-bold text-sm">
                 <HavanKundIcon className="w-4 h-4 shrink-0" />
@@ -183,6 +233,7 @@ export default function Navbar() {
                 <span>{isHi ? "पंडित जी (घर पर)" : "Book Pandit"}</span>
               </Link>
             </div>
+
             <nav className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] divide-y divide-[var(--color-border)] overflow-hidden">
               {[
                 { en: "Home", hi: "मुख्य पृष्ठ", href: "/" },
@@ -197,6 +248,7 @@ export default function Navbar() {
                 </Link>
               ))}
             </nav>
+
             <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] divide-y divide-[var(--color-border)] overflow-hidden">
               {VEDIC_TOOLS.map((t) => {
                 const Icon = t.icon;
