@@ -1,138 +1,193 @@
 "use client";
 
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Sparkles, MapPin, MessageCircle, Phone } from "lucide-react";
-import { useLanguage } from "@/app/components/ServiceWorkerRegister";
+import { track } from "@vercel/analytics";
+import {
+  Phone, MessageCircle, MapPin, Mail, Globe, ShieldCheck, ArrowUpRight,
+} from "lucide-react";
+import { useLanguage } from "./ServiceWorkerRegister";
+import { PAN_INDIA_QUICK_CITIES } from "@/lib/panditCities";
+
+const CORE_LINKS = [
+  { href: "/horoscope", en: "Daily Drik Panchang & Rashifal", hi: "दैनिक दृक् पंचांग एवं राशिफल" },
+  { href: "/kundali", en: "Free Janam Kundali (D1–D60)", hi: "निःशुल्क जन्म कुंडली (D1–D60)" },
+  { href: "/kundali-matching", en: "36-Guna Ashtakoot Matching", hi: "विवाह 36-गुण अष्टकूट मिलान" },
+  { href: "/puja", en: "Live Online E-Puja (NRI)", hi: "लाइव ऑनलाइन ई-पूजा (NRI)" },
+  { href: "/book-pandit", en: "Book Doorstep Pandit (Pan-India)", hi: "घर पर पंडित जी (Pan-India)" },
+  { href: "/yantras", en: "Hand-Inscribed Siddha Yantras", hi: "हस्तलिखित सिद्ध यंत्र" },
+  { href: "/book", en: "1-on-1 Jyotish Consultation", hi: "1-ऑन-1 ज्योतिष परामर्श" },
+];
+
+const QUICK_INFO_LINKS = [
+  { href: "/about", en: "About Acharya Ji", hi: "आचार्य परिचय" },
+  { href: "/services", en: "All Vedic Services", hi: "सभी वैदिक सेवाएँ" },
+  { href: "/blog", en: "Vedic Shastra Blog", hi: "वैदिक शास्त्र ब्लॉग" },
+  { href: "/privacy-policy", en: "Privacy Policy", hi: "गोपनीयता नीति" },
+  { href: "/terms-of-service", en: "Terms of Service", hi: "सेवा की शर्तें" },
+];
 
 export default function Footer() {
   const { lang } = useLanguage();
   const isHi = lang === "hi";
+  const [year, setYear] = useState(2026);
 
-  const quickLinks = [
-    { href: "/", en: "Home", hi: "मुख्य पृष्ठ" },
-    { href: "/about", en: "About Acharya Ji", hi: "आचार्य जी के बारे में" },
-    { href: "/blog", en: "Vedic Blog", hi: "वैदिक लेख" },
-    { href: "/book", en: "Book Consultation", hi: "परामर्श बुक करें" },
-  ];
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
 
-  const serviceLinks = [
-    { href: "/horoscope", en: "Daily Drik Panchang & Rashifal", hi: "दैनिक दृक् पंचांग एवं राशिफल" },
-    { href: "/kundali", en: "Free Kundali & Pro Shodashvarga", hi: "निःशुल्क कुंडली एवं षोडशवर्ग" },
-    { href: "/kundali-matching", en: "Ashtakoot Kundali Matching", hi: "विवाह गुण मिलान" },
-    { href: "/services", en: "All Consultation Services", hi: "सभी ज्योतिष सेवाएँ" },
-  ];
+  const whatsappHref =
+    "https://wa.me/918009124454?text=" +
+    encodeURIComponent(
+      "Namaste Acharya Shri Ravindra Shukla Shastri Ji, I visited Astro Vedam and would like guidance."
+    );
 
   return (
-    <footer className="bg-[#0D0B1A] border-t border-[#C9A84C]/25 pt-16 pb-24 md:pb-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-          {/* Brand Column */}
-          <div className="space-y-5">
-            <Link href="/" className="inline-flex items-center gap-2">
-              <Sparkles className="text-[#C9A84C] h-6 w-6" aria-hidden="true" />
-              <span className="font-serif font-bold text-2xl text-[#E8E4F0]">
-                {isHi ? "ज्योतिषगुरु" : "JyotishGuru"}
-              </span>
+    <footer className="relative bg-[#1A080C] text-[#F7ECD6] border-t-2 border-[#C9A84C]/50 pt-14 pb-28 lg:pb-12 overflow-hidden">
+      {/* Subtle Royal Gold Ambient Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[560px] h-[220px] rounded-full bg-[#C9A84C]/10 blur-3xl"
+      />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        {/* Top 4-Column Flagship Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+          {/* Column 1: Brand Identity Crest & Contact */}
+          <div className="lg:col-span-4 space-y-4">
+            <Link href="/" className="inline-block group">
+              <div className="rounded-2xl bg-[#F7ECD6] p-3 inline-flex items-center justify-center shadow-md border border-[#C9A84C]/70 group-hover:scale-[1.02] transition-transform">
+                <img
+                  src="/brand/logo-full.png"
+                  alt="Acharya Ravindra — Astro Vedam"
+                  className="h-16 sm:h-20 w-auto object-contain"
+                />
+              </div>
             </Link>
-            <p className="text-[#E8E4F0]/75 text-sm leading-relaxed max-w-sm">
+
+            <p className="text-xs sm:text-sm text-[#F7ECD6]/80 leading-relaxed">
               {isHi
-                ? "पावन अयोध्या धाम से प्रामाणिक वैदिक ज्योतिष, दृक् पंचांग और कुंडली विश्लेषण — आचार्य श्री रविन्द्र शुक्ल शास्त्री।"
-                : "Authentic Vedic astrology, Drik Panchang, and Parashari Kundali guidance from Ayodhya Dham by Acharya Shri Ravindra Shukla Shastri."}
+                ? "पावन नगरी अयोध्या धाम से आचार्य श्री रविन्द्र शुक्ल शास्त्री द्वारा संचालित प्रामाणिक पाराशरी ज्योतिष, दृक् गणित पंचांग, संपूर्ण भारत में घर पर पंडित जी, लाइव ऑनलाइन ई-पूजा एवं हस्तलिखित सिद्ध यंत्र।"
+                : "Rooted in the sacred Vedic lineage of Ayodhya Dham, Acharya Shri Ravindra Shukla Shastri brings authentic Parashari Jyotish, Drik Panchang, Pan-India Doorstep Pandits, Live Online E-Puja, and Hand-Inscribed Siddha Yantras worldwide."}
             </p>
-            <div>
+
+            <div className="flex flex-wrap gap-2 pt-1">
               <a
-                href="https://wa.me/918009124454?text=Namaste%20Acharya%20Shri%20Ravindra%20Shukla%20Shastri%20Ji%2C%20I%20would%20like%20to%20book%20a%20Vedic%20astrology%20consultation."
+                href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Chat with Acharya Shri Ravindra Shukla Shastri on WhatsApp"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#C9A84C] text-[#0D0B1A] hover:bg-[#d8b85e] transition-colors text-xs font-bold uppercase tracking-wider"
+                onClick={() => track("footer_whatsapp_click")}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#C9A84C] text-[#1A080C] font-bold text-xs hover:bg-[#DFBE68] transition"
               >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                <span>{isHi ? "WhatsApp परामर्श" : "WhatsApp Consult"}</span>
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>{isHi ? "WhatsApp पर संपर्क करें" : "WhatsApp Office"}</span>
+              </a>
+              <a
+                href="tel:+918009124454"
+                onClick={() => track("footer_call_click")}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#C9A84C]/50 text-[#F7ECD6] font-semibold text-xs hover:bg-[#C9A84C]/15 transition"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#C9A84C]" />
+                <span>+91 80091 24454</span>
               </a>
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h3 className="font-serif font-bold text-xl text-[#E8E4F0] mb-5">
-              {isHi ? "त्वरित लिंक" : "Quick Links"}
+          {/* Column 2: Sacred Services & Tools */}
+          <div className="lg:col-span-3 space-y-3">
+            <h3 className="font-serif text-lg font-bold text-[#F3D27A] tracking-wide">
+              {isHi ? "वैदिक सेवाएँ एवं टूल्स" : "Vedic Services & Tools"}
             </h3>
-            <ul className="space-y-3.5">
-              {quickLinks.map((item) => (
+            <ul className="space-y-2 text-xs sm:text-sm">
+              {CORE_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-[#E8E4F0]/75 hover:text-[#C9A84C] transition-colors text-sm">
-                    {isHi ? item.hi : item.en}
+                  <Link
+                    href={item.href}
+                    className="text-[#F7ECD6]/80 hover:text-[#F3D27A] transition inline-flex items-center gap-1"
+                  >
+                    <span>{isHi ? item.hi : item.en}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Services */}
-          <div>
-            <h3 className="font-serif font-bold text-xl text-[#E8E4F0] mb-5">
-              {isHi ? "वैदिक सेवाएँ" : "Vedic Services"}
+          {/* Column 3: Dynamic Pan-India Doorstep Cities */}
+          <div className="lg:col-span-3 space-y-3">
+            <h3 className="font-serif text-lg font-bold text-[#F3D27A] tracking-wide">
+              {isHi ? "संपूर्ण भारत में पंडित जी" : "Pan-India Doorstep Pandit"}
             </h3>
-            <ul className="space-y-3.5">
-              {serviceLinks.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="text-[#E8E4F0]/75 hover:text-[#C9A84C] transition-colors text-sm">
-                    {isHi ? item.hi : item.en}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div>
-            <h3 className="font-serif font-bold text-xl text-[#E8E4F0] mb-5">
-              {isHi ? "संपर्क सूत्र" : "Contact"}
-            </h3>
-            <ul className="space-y-4 text-sm text-[#E8E4F0]/75">
-              <li className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-[#C9A84C] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>
-                  {isHi ? "अयोध्या धाम," : "Ayodhya Dham,"}
-                  <br />
-                  {isHi ? "उत्तर प्रदेश, भारत" : "Uttar Pradesh, India"}
-                </span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Phone className="w-5 h-5 text-[#C9A84C] shrink-0" aria-hidden="true" />
-                <a href="tel:+918009124454" className="hover:text-[#C9A84C] transition-colors font-medium">
-                  +91 80091 24454
-                </a>
-              </li>
-              <li className="flex items-center gap-3">
-                <MessageCircle className="w-5 h-5 text-[#C9A84C] shrink-0" aria-hidden="true" />
-                <a
-                  href="https://wa.me/918009124454"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#C9A84C] transition-colors"
+            <div className="flex flex-wrap gap-1.5">
+              {PAN_INDIA_QUICK_CITIES.map((city) => (
+                <Link
+                  key={city.slug}
+                  href={`/book-pandit/${city.slug}`}
+                  className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#2C0E15] border border-[#C9A84C]/25 text-[#F7ECD6]/85 hover:border-[#C9A84C] hover:text-[#F3D27A] transition"
                 >
-                  {isHi ? "सीधा WhatsApp अपॉइंटमेंट" : "Direct WhatsApp Appointment"}
-                </a>
-              </li>
+                  {isHi ? city.nameHi : city.nameEn}
+                </Link>
+              ))}
+              <Link
+                href="/book-pandit"
+                className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#C9A84C]/15 border border-[#C9A84C]/50 text-[#F3D27A] hover:bg-[#C9A84C]/25 transition inline-flex items-center gap-0.5"
+              >
+                <span>{isHi ? "अन्य शहर" : "All Cities"}</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </Link>
+            </div>
+            <div className="pt-2 flex items-start gap-2 text-[11px] text-[#F7ECD6]/75">
+              <Globe className="w-3.5 h-3.5 text-[#C9A84C] shrink-0 mt-0.5" />
+              <span>
+                {isHi
+                  ? "विदेश (NRI) ऑनलाइन ई-पूजा एवं सिद्ध यंत्र: USA, UK, UAE, Canada व विश्वव्यापी।"
+                  : "NRI Online E-Puja & Yantras: India, USA, UK, UAE, Canada & Worldwide."}
+              </span>
+            </div>
+          </div>
+
+          {/* Column 4: Ayodhya Office & Links */}
+          <div className="lg:col-span-2 space-y-3">
+            <h3 className="font-serif text-lg font-bold text-[#F3D27A] tracking-wide">
+              {isHi ? "अयोध्या धाम कार्यालय" : "Ayodhya Office"}
+            </h3>
+            <div className="space-y-2 text-xs text-[#F7ECD6]/80">
+              <p className="flex items-start gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#C9A84C] shrink-0 mt-0.5" />
+                <span>{isHi ? "अयोध्या धाम, उत्तर प्रदेश, भारत" : "Ayodhya Dham, Uttar Pradesh, India"}</span>
+              </p>
+              <a
+                href="mailto:contact@jyotishguru.in"
+                className="flex items-center gap-1.5 hover:text-[#F3D27A] transition"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#C9A84C] shrink-0" />
+                <span>contact@jyotishguru.in</span>
+              </a>
+            </div>
+            <ul className="pt-2 border-t border-[#C9A84C]/20 space-y-1.5 text-xs">
+              {QUICK_INFO_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="text-[#F7ECD6]/75 hover:text-[#F3D27A] transition">
+                    {isHi ? item.hi : item.en}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="border-t border-[#C9A84C]/15 pt-7 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#E8E4F0]/65">
-          <p className="text-center md:text-left">
-            © {new Date().getFullYear()} {isHi ? "ज्योतिषगुरु — आचार्य श्री रविन्द्र शुक्ल शास्त्री। सर्वाधिकार सुरक्षित।" : "JyotishGuru — Acharya Shri Ravindra Shukla Shastri. All rights reserved."}
-          </p>
-          <div className="flex gap-6">
-            <Link href="/privacy-policy" className="hover:text-[#C9A84C] transition-colors">
-              {isHi ? "गोपनीयता नीति" : "Privacy Policy"}
-            </Link>
-            <Link href="/terms-of-service" className="hover:text-[#C9A84C] transition-colors">
-              {isHi ? "सेवा की शर्तें" : "Terms of Service"}
-            </Link>
+        {/* Bottom Trust & Disclaimer Strip */}
+        <div className="pt-6 border-t border-[#C9A84C]/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#F7ECD6]/65">
+          <div className="flex items-center gap-1.5 text-center sm:text-left">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#C9A84C] shrink-0" />
+            <span>
+              © {year} {isHi ? "आचार्य रविन्द्र — एस्ट्रो वेदम (अयोध्या धाम)। सर्वाधिकार सुरक्षित।" : "Acharya Ravindra — Astro Vedam (Ayodhya Dham). All rights reserved."}
+            </span>
           </div>
+          <p className="text-center sm:text-right max-w-md">
+            {isHi
+              ? "ज्योतिष, पूजा एवं सिद्ध यंत्र पारंपरिक वैदिक परंपरा व आध्यात्मिक मार्गदर्शन हेतु हैं।"
+              : "Vedic Jyotish, Puja & Yantras are offered for traditional spiritual guidance and heritage devotion."}
+          </p>
         </div>
       </div>
     </footer>
