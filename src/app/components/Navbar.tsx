@@ -77,7 +77,7 @@ export default function Navbar() {
       <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-200 ${scrolled ? "bg-[var(--color-surface)]/95 backdrop-blur-md border-b border-[var(--color-border)] shadow-sm py-2" : "bg-[var(--color-bg)]/90 backdrop-blur-sm border-b border-transparent py-3"}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-14 gap-2">
           <Link href="/" className="inline-flex items-center gap-2.5 shrink-0" onClick={() => setIsOpen(false)}>
-            <img src="/brand/logo-mark.png" alt="Acharya Ravindra — Astro Vedam" className="w-10 h-10 object-contain shrink-0" />
+            <img src="/logo-mark.png alt="Acharya Ravindra — Astro Vedam" className="w-10 h-10 object-contain shrink-0" />
             <span className="flex flex-col leading-none">
               <span className="font-serif font-bold text-lg sm:text-xl text-[var(--color-text)] tracking-tight">
                 {isHi ? "आचार्य रविन्द्र" : "Astro Vedam"}
