@@ -2,41 +2,42 @@
 
 import React, { useEffect, useState } from "react";
 import { LocateFixed, Loader2, MapPin } from "lucide-react";
+import type { PanchangCity } from "@/lib/panchangEngine";
 import { PlaceAutoComplete, type PlaceResult } from "@/app/components/PlaceAutoComplete";
 import { PAN_INDIA_QUICK_CITIES } from "@/lib/panditCities";
 
-export interface SelectedLocationCity {
-  id: string;
-  name: string;
-  nameHi: string;
-  state?: string;
-  lat: number;
-  lon: number;
-  tzOffset: number;
-}
+const STORAGE_KEY = "av_selected_city_v3";
 
-const STORAGE_KEY = "av_selected_city_v2";
-
-export const DEFAULT_INDIA_CITY: SelectedLocationCity = {
+export const DEFAULT_INDIA_CITY: PanchangCity = {
   id: "delhi-ncr",
-  name: "New Delhi",
+  nameEn: "New Delhi",
   nameHi: "नई दिल्ली",
-  state: "Delhi",
   lat: 28.6139,
   lon: 77.209,
-  tzOffset: 5.5,
+  elevation: 216,
+  utcOffsetMin: 330,
+  tzLabel: "IST",
 };
 
 export interface DynamicIndiaCityPickerProps {
-  value?: SelectedLocationCity;
-  selectedCity?: SelectedLocationCity;
-  onChange?: (city: SelectedLocationCity) => void;
-  onSelectCity?: (city: SelectedLocationCity) => void;
+  value?: PanchangCity;
+  selectedCity?: PanchangCity;
+  onChange?: (city: PanchangCity) => void;
+  onSelectCity?: (city: PanchangCity) => void;
   isHi?: boolean;
   lang?: "en" | "hi";
   indiaOnly?: boolean;
   showQuickPills?: boolean;
   className?: string;
+}
+
+function formatTzLabel(offsetMin: number): string {
+  if (offsetMin === 330) return "IST";
+  const sign = offsetMin >= 0 ? "+" : "-";
+  const abs = Math.abs(offsetMin);
+  const h = Math.floor(abs / 60);
+  const m = abs % 60;
+  return `UTC${sign}${h}${m ? `:${String(m).padStart(2, "0")}` : ""}`;
 }
 
 export function DynamicIndiaCityPicker({
@@ -58,13 +59,12 @@ export function DynamicIndiaCityPicker({
   const [gpsLoading, setGpsLoading] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
 
-  // Hydration-safe restore from localStorage after mount
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (!saved) return;
-      const parsed = JSON.parse(saved) as SelectedLocationCity;
-      if (parsed?.name && typeof parsed.lat === "number" && typeof parsed.lon === "number") {
+      const parsed = JSON.parse(saved) as PanchangCity;
+      if (parsed?.nameEn && typeof parsed.lat === "number" && typeof parsed.utcOffsetMin === "number") {
         emitCity?.(parsed);
       }
     } catch {
@@ -73,7 +73,7 @@ export function DynamicIndiaCityPicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const commitCity = (city: SelectedLocationCity) => {
+  const commitCity = (city: PanchangCity) => {
     emitCity?.(city);
     setQuery("");
     setGpsError(null);
@@ -85,14 +85,17 @@ export function DynamicIndiaCityPicker({
   };
 
   const handlePlaceSelect = (place: PlaceResult) => {
+    const utcOffsetMin = Math.round(place.tzOffset * 60);
+    const label = place.state ? `${place.name}, ${place.state}` : place.name;
     commitCity({
       id: `${place.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${place.lat.toFixed(2)}`,
-      name: place.name,
-      nameHi: place.name,
-      state: place.state || place.country,
+      nameEn: label,
+      nameHi: label,
       lat: place.lat,
       lon: place.lon,
-      tzOffset: place.tzOffset,
+      elevation: 200,
+      utcOffsetMin,
+      tzLabel: formatTzLabel(utcOffsetMin),
     });
   };
 
@@ -108,9 +111,8 @@ export function DynamicIndiaCityPicker({
       async (pos) => {
         const lat = Number(pos.coords.latitude.toFixed(4));
         const lon = Number(pos.coords.longitude.toFixed(4));
-        const tzOffset = -new Date().getTimezoneOffset() / 60;
-        let cityName = isHi ? "आपका वर्तमान स्थान" : "Your Location";
-        let stateName = "India";
+        const utcOffsetMin = -new Date().getTimezoneOffset();
+        let label = isHi ? "आपका वर्तमान स्थान" : "Your Location";
 
         try {
           const r = await fetch(
@@ -118,21 +120,23 @@ export function DynamicIndiaCityPicker({
           );
           if (r.ok) {
             const d = await r.json();
-            cityName = d.city || d.locality || d.principalSubdivision || cityName;
-            stateName = d.principalSubdivision || d.countryName || stateName;
+            const c = d.city || d.locality || "";
+            const s = d.principalSubdivision || "";
+            if (c || s) label = [c, s].filter(Boolean).join(", ");
           }
         } catch {
-          // Keep clean fallback label
+          // Keep fallback label
         }
 
         commitCity({
           id: `gps-${lat}-${lon}`,
-          name: cityName,
-          nameHi: cityName,
-          state: stateName,
+          nameEn: label,
+          nameHi: label,
           lat,
           lon,
-          tzOffset,
+          elevation: 200,
+          utcOffsetMin,
+          tzLabel: formatTzLabel(utcOffsetMin),
         });
         setGpsLoading(false);
       },
@@ -157,7 +161,7 @@ export function DynamicIndiaCityPicker({
           placeholder={
             isHi
               ? `वर्तमान: ${activeCity.nameHi} — भारत का कोई भी शहर/जिला खोजें...`
-              : `Active: ${activeCity.name}${activeCity.state ? `, ${activeCity.state}` : ""} — Search any Indian city...`
+              : `Active: ${activeCity.nameEn} — Search any Indian city or district...`
           }
         />
         <button
@@ -177,18 +181,14 @@ export function DynamicIndiaCityPicker({
         <MapPin className="w-3.5 h-3.5 text-[#2F6B4F] shrink-0" />
         <span>
           {isHi ? "चयनित स्थान:" : "Selected:"}{" "}
-          <strong className="text-[#2E1F1A]">
-            {isHi ? activeCity.nameHi : activeCity.name}
-            {activeCity.state ? `, ${activeCity.state}` : ""}
-          </strong>
+          <strong className="text-[#2E1F1A]">{isHi ? activeCity.nameHi : activeCity.nameEn}</strong>
         </span>
       </div>
 
       {showQuickPills && (
         <div className="flex flex-wrap gap-1.5">
           {PAN_INDIA_QUICK_CITIES.map((c) => {
-            const active =
-              activeCity.id === c.slug || activeCity.name.toLowerCase() === c.nameEn.toLowerCase();
+            const active = activeCity.id === c.slug || activeCity.nameEn.startsWith(c.nameEn);
             return (
               <button
                 key={c.slug}
@@ -196,12 +196,13 @@ export function DynamicIndiaCityPicker({
                 onClick={() =>
                   commitCity({
                     id: c.slug,
-                    name: c.nameEn,
-                    nameHi: c.nameHi,
-                    state: c.stateEn,
+                    nameEn: `${c.nameEn}, ${c.stateEn}`,
+                    nameHi: `${c.nameHi}, ${c.stateHi}`,
                     lat: c.lat,
                     lon: c.lon,
-                    tzOffset: c.tzOffset,
+                    elevation: c.elevation,
+                    utcOffsetMin: c.utcOffsetMin,
+                    tzLabel: c.tzLabel,
                   })
                 }
                 className={`px-3 py-1 rounded-full text-xs font-medium transition ${
