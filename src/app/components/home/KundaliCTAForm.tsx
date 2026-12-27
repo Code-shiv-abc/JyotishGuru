@@ -1,12 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { Sparkles, ArrowRight, ShieldCheck } from "lucide-react";
 import PlaceAutoComplete from "@/app/components/PlaceAutoComplete";
+import { useLanguage } from "@/app/components/ServiceWorkerRegister";
 
 export default function KundaliCTAForm() {
   const router = useRouter();
+  const { lang } = useLanguage();
+  const isHi = lang === "hi";
+
   const [name, setName] = useState("");
   const [dob, setDob] = useState("");
   const [tob, setTob] = useState("");
@@ -36,58 +40,69 @@ export default function KundaliCTAForm() {
   };
 
   return (
-    <motion.form
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8 }}
+    <form
       onSubmit={handleSubmit}
-      className="bg-[#0D0B1A] border border-[#C9A84C]/30 p-6 md:p-8 rounded-2xl shadow-2xl max-w-4xl mx-auto backdrop-blur-sm bg-opacity-90 text-left"
+      className="bg-[var(--color-surface)] border border-[#C9A84C]/50 p-6 md:p-8 rounded-3xl shadow-2xl max-w-4xl mx-auto text-left"
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
         <div>
-          <label htmlFor="cta-name" className="block text-xs font-semibold text-[#E8E4F0]/80 uppercase tracking-wider mb-2">
-            Name
+          <label
+            htmlFor="cta-name"
+            className="block text-xs font-bold text-[#7A1F2B] uppercase tracking-wider mb-1.5"
+          >
+            {isHi ? "पूरा नाम" : "Full Name"}
           </label>
           <input
             id="cta-name"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full bg-[#1A1628] border border-[#C9A84C]/25 rounded-lg px-4 py-3 text-[#E8E4F0] placeholder-[#E8E4F0]/55 focus:outline-none focus:border-[#C9A84C] transition-colors"
-            placeholder="Aarav Sharma"
+            className="w-full bg-white border border-[#D8C29D] rounded-xl px-3.5 py-2.5 text-sm text-[#2E1F1A] placeholder:text-[#8C7466] focus:outline-none focus:border-[#7A1F2B] transition-colors"
+            placeholder={isHi ? "जैसे: आरव शर्मा" : "e.g. Aarav Sharma"}
             required
           />
         </div>
+
         <div>
-          <label htmlFor="cta-dob" className="block text-xs font-semibold text-[#E8E4F0]/80 uppercase tracking-wider mb-2">
-            Date of Birth
+          <label
+            htmlFor="cta-dob"
+            className="block text-xs font-bold text-[#7A1F2B] uppercase tracking-wider mb-1.5"
+          >
+            {isHi ? "जन्म तिथि" : "Date of Birth"}
           </label>
           <input
             id="cta-dob"
             type="date"
             value={dob}
             onChange={(e) => setDob(e.target.value)}
-            className="w-full bg-[#1A1628] border border-[#C9A84C]/25 rounded-lg px-4 py-3 text-[#E8E4F0] focus:outline-none focus:border-[#C9A84C] transition-colors [color-scheme:dark]"
+            className="w-full bg-white border border-[#D8C29D] rounded-xl px-3.5 py-2.5 text-sm text-[#2E1F1A] focus:outline-none focus:border-[#7A1F2B] transition-colors"
             required
           />
         </div>
+
         <div>
-          <label htmlFor="cta-tob" className="block text-xs font-semibold text-[#E8E4F0]/80 uppercase tracking-wider mb-2">
-            Time of Birth
+          <label
+            htmlFor="cta-tob"
+            className="block text-xs font-bold text-[#7A1F2B] uppercase tracking-wider mb-1.5"
+          >
+            {isHi ? "जन्म समय" : "Time of Birth"}
           </label>
           <input
             id="cta-tob"
             type="time"
             value={tob}
             onChange={(e) => setTob(e.target.value)}
-            className="w-full bg-[#1A1628] border border-[#C9A84C]/25 rounded-lg px-4 py-3 text-[#E8E4F0] focus:outline-none focus:border-[#C9A84C] transition-colors [color-scheme:dark]"
+            className="w-full bg-white border border-[#D8C29D] rounded-xl px-3.5 py-2.5 text-sm text-[#2E1F1A] focus:outline-none focus:border-[#7A1F2B] transition-colors"
             required
           />
         </div>
+
         <div>
-          <label htmlFor="cta-pob" className="block text-xs font-semibold text-[#E8E4F0]/80 uppercase tracking-wider mb-2">
-            Place of Birth
+          <label
+            htmlFor="cta-pob"
+            className="block text-xs font-bold text-[#7A1F2B] uppercase tracking-wider mb-1.5"
+          >
+            {isHi ? "जन्म स्थान" : "Place of Birth"}
           </label>
           <PlaceAutoComplete
             id="cta-pob"
@@ -99,17 +114,31 @@ export default function KundaliCTAForm() {
                 timezone: p.timezone,
               })
             }
-            className="w-full bg-[#1A1628] border border-[#C9A84C]/25 rounded-lg px-4 py-3 text-[#E8E4F0] placeholder-[#E8E4F0]/55 focus:outline-none focus:border-[#C9A84C] transition-colors"
-            placeholder="City, State"
+            placeholder={isHi ? "शहर, राज्य खोजें..." : "City, State..."}
           />
         </div>
       </div>
+
       <button
         type="submit"
-        className="w-full bg-gradient-to-r from-[#C9A84C] to-[#D4A017] hover:brightness-110 text-[#0D0B1A] py-4 rounded-xl font-sans font-bold text-lg transition-all shadow-lg cursor-pointer"
+        className="w-full inline-flex items-center justify-center gap-2 bg-[#7A1F2B] hover:bg-[#5E1620] text-[#FFFDF9] py-3.5 px-6 rounded-xl font-semibold text-base transition-all shadow-lg cursor-pointer"
       >
-        Generate My Free Janam Kundali →
+        <Sparkles className="w-4 h-4 text-[#E6C56F]" />
+        <span>
+          {isHi ? "निःशुल्क जन्म कुंडली बनाएं" : "Generate My Free Janam Kundali"}
+        </span>
+        <ArrowRight className="w-4 h-4" />
       </button>
-    </motion.form>
+
+      <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[var(--color-text-muted)]">
+        <ShieldCheck className="w-3.5 h-3.5 text-[#7A1F2B]" />
+        <span>
+          {isHi
+            ? "100% निःशुल्क • लाहिड़ी दृक गणित • कोई लॉगिन आवश्यक नहीं"
+            : "100% Free • Lahiri Drik Ganita • No Login Required"}
+        </span>
+      </p>
+    </form>
   );
 }
+// END OF FILE
