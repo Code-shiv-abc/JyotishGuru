@@ -19,7 +19,6 @@ import {
   DOORSTEP_CITIES,
   DOORSTEP_RITUALS,
   getPanditCity,
-  submitDoorstepPanditBooking,
 } from "@/lib/panditCities";
 import { captureLead } from "@/lib/analytics";
 import { isValidName, isValidPhone } from "@/lib/validation";
@@ -33,10 +32,14 @@ export default function DoorstepPanditHub({
   const { lang } = useLanguage();
   const isHi = lang === "hi";
 
-  const cityObj = (initialCitySlug ? getPanditCity(initialCitySlug) : undefined) || DOORSTEP_CITIES[0];
+  const cityObj =
+    (initialCitySlug ? getPanditCity(initialCitySlug) : undefined) ||
+    DOORSTEP_CITIES[0];
   const [selectedId, setSelectedId] = useState(DOORSTEP_RITUALS[0].id);
   const [withSamagri, setWithSamagri] = useState(true);
-  const [panditCount, setPanditCount] = useState(DOORSTEP_RITUALS[0].defaultPandits);
+  const [panditCount, setPanditCount] = useState(
+    DOORSTEP_RITUALS[0].defaultPandits
+  );
   const [letAcharyaDecideDate, setLetAcharyaDecideDate] = useState(false);
   const [preferredDate, setPreferredDate] = useState("");
   const [area, setArea] = useState("");
@@ -65,7 +68,9 @@ export default function DoorstepPanditHub({
     setErrorMsg("");
 
     if (!isValidName(yajmanName)) {
-      setErrorMsg(isHi ? "कृपया यजमान का सही नाम दर्ज करें।" : "Please enter a valid full name.");
+      setErrorMsg(
+        isHi ? "कृपया यजमान का सही नाम दर्ज करें।" : "Please enter a valid full name."
+      );
       return;
     }
     if (!isValidPhone(phone)) {
@@ -84,31 +89,41 @@ export default function DoorstepPanditHub({
       phoneNumber: phone.trim(),
       city: `${cityObj.nameEn}${area.trim() ? ` - ${area.trim()}` : ""}`,
       consultationType: activeRitual.nameEn,
-      preferredDate: letAcharyaDecideDate ? "Acharya Ji Muhurat" : preferredDate || "Flexible",
+      preferredDate: letAcharyaDecideDate
+        ? "Acharya Ji Muhurat"
+        : preferredDate || "Flexible",
       currency: "INR",
       estimatedAmount: estimatedDakshina,
       query: `Pandits: ${panditCount} | Samagri: ${withSamagri ? "Included" : "Self-arranged"}`,
-      sourcePath: initialCitySlug ? `/book-pandit/${cityObj.slug}` : "/book-pandit",
+      sourcePath: initialCitySlug
+        ? `/book-pandit/${cityObj.slug}`
+        : "/book-pandit",
     });
     setSubmitting(false);
 
     if (!res.ok || !res.bookingRef) {
-      setErrorMsg(res.error || "Unable to submit Pandit request. Please check your details.");
+      setErrorMsg(
+        res.error || "Unable to submit Pandit request. Please check your details."
+      );
       return;
     }
 
-    await submitDoorstepPanditBooking({
-      requestId: res.bookingRef,
-      city: cityObj.nameEn,
-      state: cityObj.stateEn,
-      locality: area.trim() || undefined,
-      ritual: activeRitual.nameEn,
-      panditCount,
-      includeSamagri: withSamagri,
-      totalInr: estimatedDakshina,
-      preferredDate: letAcharyaDecideDate ? "Acharya Ji Muhurat" : preferredDate || undefined,
-      name: yajmanName.trim(),
-    });
+    try {
+      if (typeof window !== "undefined") {
+        const key = "av_recent_bookings";
+        const prev = JSON.parse(localStorage.getItem(key) || "[]");
+        const entry = {
+          requestId: res.bookingRef,
+          city: cityObj.nameEn,
+          ritual: activeRitual.nameEn,
+          totalInr: estimatedDakshina,
+          createdAt: new Date().toISOString(),
+        };
+        localStorage.setItem(key, JSON.stringify([entry, ...prev].slice(0, 5)));
+      }
+    } catch {
+      // Non-blocking local history
+    }
 
     const msg = [
       `Namaste Acharya Shri Ravindra Shukla Shastri Ji,`,
@@ -168,7 +183,9 @@ export default function DoorstepPanditHub({
             className="inline-flex items-center gap-1 text-[#7A1F2B] font-bold underline underline-offset-4 hover:opacity-80"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            {isHi ? "विदेश / NRI हैं? ऑनलाइन ई-पूजा बुक करें" : "NRI or Prefer Online? Book Live E-Puja"}
+            {isHi
+              ? "विदेश / NRI हैं? ऑनलाइन ई-पूजा बुक करें"
+              : "NRI or Prefer Online? Book Live E-Puja"}
           </Link>
         </div>
       </section>
@@ -177,7 +194,9 @@ export default function DoorstepPanditHub({
       <section aria-label="Cities served">
         <p className="text-xs font-bold uppercase tracking-wider text-[#7A1F2B] mb-2.5 flex items-center gap-1.5">
           <MapPin className="w-3.5 h-3.5" />
-          {isHi ? "अपना शहर चुनें (संपूर्ण भारत)" : "Select Your City (Pan-India Network)"}
+          {isHi
+            ? "अपना शहर चुनें (संपूर्ण भारत)"
+            : "Select Your City (Pan-India Network)"}
         </p>
         <div className="flex flex-wrap gap-2">
           {DOORSTEP_CITIES.map((c) => {
@@ -199,7 +218,9 @@ export default function DoorstepPanditHub({
           })}
         </div>
         <p className="mt-2.5 text-xs text-[var(--color-text-muted)]">
-          <strong className="text-[var(--color-text)]">{isHi ? "प्रमुख क्षेत्र: " : "Key localities: "}</strong>
+          <strong className="text-[var(--color-text)]">
+            {isHi ? "प्रमुख क्षेत्र: " : "Key localities: "}
+          </strong>
           {(isHi ? cityObj.areasHi : cityObj.areasEn).join(" • ")}
         </p>
       </section>
@@ -265,7 +286,9 @@ export default function DoorstepPanditHub({
                 className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#7A1F2B] hover:bg-[#5E1620] text-[#FFFDF9] font-semibold text-sm transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>{isHi ? "WhatsApp पर पुष्टि करें" : "Confirm Booking on WhatsApp"}</span>
+                <span>
+                  {isHi ? "WhatsApp पर पुष्टि करें" : "Confirm Booking on WhatsApp"}
+                </span>
               </a>
               <button
                 type="button"
@@ -282,7 +305,10 @@ export default function DoorstepPanditHub({
               </h2>
 
               {errorMsg && (
-                <div role="alert" className="flex items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs"
+                >
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{errorMsg}</span>
                 </div>
@@ -293,7 +319,9 @@ export default function DoorstepPanditHub({
                   type="button"
                   onClick={() => setWithSamagri(true)}
                   className={`p-3 rounded-xl border text-left text-xs font-bold cursor-pointer ${
-                    withSamagri ? "bg-[var(--color-surface-tint)] border-[#7A1F2B] text-[#7A1F2B]" : "bg-white border-[var(--color-border)] text-[var(--color-text-muted)]"
+                    withSamagri
+                      ? "bg-[var(--color-surface-tint)] border-[#7A1F2B] text-[#7A1F2B]"
+                      : "bg-white border-[var(--color-border)] text-[var(--color-text-muted)]"
                   }`}
                 >
                   <PackageCheck className="w-4 h-4 mb-1" />
@@ -303,7 +331,9 @@ export default function DoorstepPanditHub({
                   type="button"
                   onClick={() => setWithSamagri(false)}
                   className={`p-3 rounded-xl border text-left text-xs font-bold cursor-pointer ${
-                    !withSamagri ? "bg-[var(--color-surface-tint)] border-[#7A1F2B] text-[#7A1F2B]" : "bg-white border-[var(--color-border)] text-[var(--color-text-muted)]"
+                    !withSamagri
+                      ? "bg-[var(--color-surface-tint)] border-[#7A1F2B] text-[#7A1F2B]"
+                      : "bg-white border-[var(--color-border)] text-[var(--color-text-muted)]"
                   }`}
                 >
                   <Users className="w-4 h-4 mb-1" />
@@ -322,7 +352,9 @@ export default function DoorstepPanditHub({
                       type="button"
                       onClick={() => setPanditCount(n)}
                       className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
-                        panditCount === n ? "bg-[#7A1F2B] text-white border-[#7A1F2B]" : "bg-white text-[var(--color-text)] border-[var(--color-border)]"
+                        panditCount === n
+                          ? "bg-[#7A1F2B] text-white border-[#7A1F2B]"
+                          : "bg-white text-[var(--color-text)] border-[var(--color-border)]"
                       }`}
                     >
                       {n}
@@ -339,60 +371,121 @@ export default function DoorstepPanditHub({
                     onChange={(e) => setLetAcharyaDecideDate(e.target.checked)}
                     className="accent-[#7A1F2B] w-4 h-4"
                   />
-                  <span>{isHi ? "आचार्य जी शुभ मुहूर्त सुझाएँ" : "Let Acharya Ji suggest Shubh Muhurat"}</span>
+                  <span>
+                    {isHi
+                      ? "आचार्य जी शुभ मुहूर्त सुझाएँ"
+                      : "Let Acharya Ji suggest Shubh Muhurat"}
+                  </span>
                 </label>
                 {!letAcharyaDecideDate && (
                   <div>
-                    <label htmlFor="pandit-date" className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1">
+                    <label
+                      htmlFor="pandit-date"
+                      className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1"
+                    >
                       {isHi ? "पसंदीदा तिथि" : "Preferred Date"}
                     </label>
-                    <input id="pandit-date" type="date" value={preferredDate} onChange={(e) => setPreferredDate(e.target.value)} className={inputClass} />
+                    <input
+                      id="pandit-date"
+                      type="date"
+                      value={preferredDate}
+                      onChange={(e) => setPreferredDate(e.target.value)}
+                      className={inputClass}
+                    />
                   </div>
                 )}
               </div>
 
               <div>
-                <label htmlFor="pandit-area" className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1">
+                <label
+                  htmlFor="pandit-area"
+                  className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1"
+                >
                   {isHi ? "क्षेत्र / कॉलोनी" : "Locality / Sector"}
                 </label>
-                <input id="pandit-area" type="text" value={area} onChange={(e) => setArea(e.target.value)} placeholder={cityObj.areasEn[0] || "Locality"} className={inputClass} />
+                <input
+                  id="pandit-area"
+                  type="text"
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
+                  placeholder={cityObj.areasEn[0] || "Locality"}
+                  className={inputClass}
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="pandit-name" className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1">
+                  <label
+                    htmlFor="pandit-name"
+                    className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1"
+                  >
                     {isHi ? "यजमान का नाम *" : "Full Name *"}
                   </label>
-                  <input id="pandit-name" type="text" required value={yajmanName} onChange={(e) => setYajmanName(e.target.value)} placeholder={isHi ? "पूरा नाम" : "Aarav Sharma"} className={inputClass} />
+                  <input
+                    id="pandit-name"
+                    type="text"
+                    required
+                    value={yajmanName}
+                    onChange={(e) => setYajmanName(e.target.value)}
+                    placeholder={isHi ? "पूरा नाम" : "Aarav Sharma"}
+                    className={inputClass}
+                  />
                 </div>
                 <div>
-                  <label htmlFor="pandit-phone" className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1">
+                  <label
+                    htmlFor="pandit-phone"
+                    className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1"
+                  >
                     {isHi ? "मोबाइल / WhatsApp *" : "Phone / WhatsApp *"}
                   </label>
-                  <input id="pandit-phone" type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" className={inputClass} />
+                  <input
+                    id="pandit-phone"
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    className={inputClass}
+                  />
                 </div>
               </div>
 
               {/* Itemized Dakshina Summary */}
               <div className="rounded-2xl bg-[var(--color-surface-tint)] border border-[var(--color-border)] p-4 text-xs space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-[var(--color-text-muted)]">{isHi ? "मूल पूजन दक्षिणा" : "Base Ritual Dakshina"}</span>
-                  <span className="font-semibold">₹{activeRitual.baseInr.toLocaleString("en-IN")}</span>
+                  <span className="text-[var(--color-text-muted)]">
+                    {isHi ? "मूल पूजन दक्षिणा" : "Base Ritual Dakshina"}
+                  </span>
+                  <span className="font-semibold">
+                    ₹{activeRitual.baseInr.toLocaleString("en-IN")}
+                  </span>
                 </div>
                 {withSamagri && (
                   <div className="flex justify-between">
-                    <span className="text-[var(--color-text-muted)]">{isHi ? "संपूर्ण पूजन सामग्री" : "Complete Puja Samagri"}</span>
-                    <span className="font-semibold">₹{samagriCost.toLocaleString("en-IN")}</span>
+                    <span className="text-[var(--color-text-muted)]">
+                      {isHi ? "संपूर्ण पूजन सामग्री" : "Complete Puja Samagri"}
+                    </span>
+                    <span className="font-semibold">
+                      ₹{samagriCost.toLocaleString("en-IN")}
+                    </span>
                   </div>
                 )}
                 {extraPanditCost > 0 && (
                   <div className="flex justify-between">
-                    <span className="text-[var(--color-text-muted)]">{isHi ? `अतिरिक्त पंडित (${extraPandits})` : `Additional Pandits (${extraPandits})`}</span>
-                    <span className="font-semibold">₹{extraPanditCost.toLocaleString("en-IN")}</span>
+                    <span className="text-[var(--color-text-muted)]">
+                      {isHi
+                        ? `अतिरिक्त पंडित (${extraPandits})`
+                        : `Additional Pandits (${extraPandits})`}
+                    </span>
+                    <span className="font-semibold">
+                      ₹{extraPanditCost.toLocaleString("en-IN")}
+                    </span>
                   </div>
                 )}
                 <div className="pt-2 mt-1 border-t border-[var(--color-border)] flex justify-between text-sm font-bold text-[#7A1F2B]">
-                  <span>{isHi ? "अनुमानित कुल दक्षिणा" : "Estimated Total"}</span>
+                  <span>
+                    {isHi ? "अनुमानित कुल दक्षिणा" : "Estimated Total"}
+                  </span>
                   <span>₹{estimatedDakshina.toLocaleString("en-IN")}</span>
                 </div>
               </div>
@@ -402,8 +495,20 @@ export default function DoorstepPanditHub({
                 disabled={submitting}
                 className="w-full py-3.5 px-5 rounded-xl bg-[#7A1F2B] hover:bg-[#5E1620] disabled:opacity-60 text-[#FFFDF9] font-semibold text-sm transition-colors shadow-md inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageCircle className="w-4 h-4" />}
-                <span>{submitting ? (isHi ? "प्रतीक्षा करें..." : "Submitting...") : (isHi ? "पंडित बुकिंग अनुरोध भेजें" : "Request Verified Pandit")}</span>
+                {submitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <MessageCircle className="w-4 h-4" />
+                )}
+                <span>
+                  {submitting
+                    ? isHi
+                      ? "प्रतीक्षा करें..."
+                      : "Submitting..."
+                    : isHi
+                      ? "पंडित बुकिंग अनुरोध भेजें"
+                      : "Request Verified Pandit"}
+                </span>
               </button>
             </form>
           )}
