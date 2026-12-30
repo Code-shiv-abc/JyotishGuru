@@ -82,7 +82,7 @@ textarea:focus-visible {
   color: transparent;
 }
 
-/* Legacy Dark-Theme Safety Net (for any untouched inner components) */
+/* 1. Legacy Dark Surfaces -> Warm Temple Parchment */
 [class~="bg-[#0D0B1A]"] { background-color: var(--color-bg) !important; }
 [class~="bg-[#1A1040]"] { background-color: var(--color-surface-tint) !important; }
 [class~="bg-[#1A1628]"],
@@ -98,45 +98,160 @@ textarea:focus-visible {
   border-color: var(--color-border) !important;
   box-shadow: 0 4px 20px rgba(46, 31, 26, 0.05);
 }
+[class~="bg-[#0D0B1A]/95"],
+[class~="bg-[#0D0B1A]/85"] {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: var(--color-border) !important;
+}
+[class~="bg-[#140E2F]"],
+[class~="bg-[#140E30]"],
+[class~="bg-[#1B1340]"],
 [class~="bg-[#0D0B1A]/80"],
 [class~="bg-[#0D0B1A]/75"],
 [class~="bg-[#0D0B1A]/70"],
-[class~="bg-[#140E2F]"],
-[class~="bg-[#140E30]"],
-[class~="bg-[#1B1340]"] {
+[class~="bg-black/30"],
+[class~="bg-black/35"],
+[class~="bg-black/40"],
+[class~="bg-white/5"],
+[class~="bg-white/10"] {
   background-color: var(--color-surface-tint) !important;
   border-color: var(--color-border) !important;
 }
+
+/* 2. Legacy Dark Gradients -> Warm Daylight Gradients */
+[class~="from-[#1A1040]"],
+[class~="from-[#1A1338]"],
+[class~="from-[#1A1628]"],
+[class~="from-[#19113D]"],
+[class~="from-[#1B1242]"] { --tw-gradient-from: #ffffff !important; }
+[class~="via-[#140E30]"],
+[class~="via-[#130E2C]"],
+[class~="via-[#130E2E]"] { --tw-gradient-via: #fbf6ec !important; }
+[class~="to-[#0D0B1A]"],
+[class~="to-[#141029]"] { --tw-gradient-to: #f4ecdf !important; }
+
+/* 3. Legacy Gold Buttons & Soft Badges */
+[class~="bg-[#C9A84C]"],
+[class~="bg-amber-500"],
+[class~="from-[#D8A94B]"],
+[class~="from-[#C9A84C]"] {
+  background-color: var(--color-action) !important;
+  background-image: none !important;
+  color: var(--color-on-action) !important;
+}
+[class~="bg-[#C9A84C]"]:hover,
+[class~="bg-amber-500"]:hover,
+[class~="from-[#D8A94B]"]:hover,
+[class~="from-[#C9A84C]"]:hover {
+  background-color: var(--color-action-hover) !important;
+}
+[class~="bg-[#C9A84C]"] *,
+[class~="bg-amber-500"] * {
+  color: var(--color-on-action) !important;
+}
+[class~="bg-[#C9A84C]/10"],
+[class~="bg-[#C9A84C]/15"],
+[class~="bg-[#C9A84C]/20"],
+[class~="bg-[#C9A84C]/25"],
+[class~="bg-amber-500/15"],
+[class~="bg-amber-500/20"] {
+  background-color: var(--color-brand-soft) !important;
+  border-color: #dfbfc4 !important;
+}
+
+/* 4. AAA Daylight Typography (Fixes pale amber/white/slate text on parchment) */
 [class~="text-[#E8E4F0]"],
-[class~="text-[#E8E4F0]/90"] { color: var(--color-text) !important; }
+[class~="text-[#E8E4F0]/90"],
+[class~="text-amber-50"],
+[class~="text-amber-100"],
+[class~="text-amber-100/85"] { color: var(--color-text) !important; }
+
 [class~="text-[#E8E4F0]/85"],
 [class~="text-[#E8E4F0]/80"],
 [class~="text-[#E8E4F0]/75"],
 [class~="text-[#E8E4F0]/70"],
 [class~="text-[#E8E4F0]/65"],
-[class~="text-[#E8E4F0]/60"] { color: var(--color-text-muted) !important; }
-[class~="text-[#C9A84C]"],
-[class~="text-[#C9A84C]/90"] { color: var(--color-brand) !important; }
+[class~="text-[#E8E4F0]/60"],
+[class~="text-amber-200/75"],
+[class~="text-amber-200/80"] { color: var(--color-text-muted) !important; }
 
-/* Royal Maroon Surface Protection (Footer & Dark Maroon CTA Banners keep Antique Gold) */
-footer [class~="text-[#C9A84C]"],
-[class~="bg-[#1A080C]"] [class~="text-[#C9A84C]"] {
-  color: #c9a84c !important;
+[class~="text-[#C9A84C]"],
+[class~="text-[#C9A84C]/90"],
+[class~="text-[#E5C97B]"],
+[class~="text-[#F5E6BF]"],
+[class~="text-amber-200"],
+[class~="text-amber-300"],
+[class~="text-amber-400"] { color: var(--color-brand) !important; }
+
+[class~="text-[#C9A84C]/80"],
+[class~="text-[#C9A84C]/85"],
+[class~="text-amber-300/75"],
+[class~="text-amber-300/80"] { color: var(--color-accent-text) !important; }
+
+/* 5. Semantic Status Tints (Deep Tulsi Green, Kumkum Red, Deep Indigo) */
+[class~="bg-[#101F1C]/90"],
+[class~="bg-[#12241E]"],
+[class~="bg-[#12221E]/80"],
+[class~="bg-[#15241F]/80"],
+[class~="bg-emerald-950/40"],
+[class~="bg-emerald-500/15"],
+[class~="bg-emerald-500/20"] {
+  background-color: var(--color-success-bg) !important;
+  border-color: #b7d9c7 !important;
 }
+[class~="text-emerald-100"],
+[class~="text-emerald-200"],
+[class~="text-emerald-300"],
+[class~="text-emerald-300/75"] { color: var(--color-success) !important; }
+
+[class~="bg-[#21121A]/90"],
+[class~="bg-[#24131B]/80"],
+[class~="bg-rose-950/40"],
+[class~="bg-rose-500/15"],
+[class~="bg-rose-500/20"] {
+  background-color: var(--color-error-bg) !important;
+  border-color: #efc2bf !important;
+}
+[class~="text-rose-100"],
+[class~="text-rose-200"],
+[class~="text-rose-300"],
+[class~="text-rose-300/75"] { color: var(--color-error) !important; }
+
+[class~="bg-[#211A14]/80"] { background-color: #fdf6e7 !important; border-color: #e6d2a2 !important; }
+[class~="bg-[#131B2E]/80"],
+[class~="bg-sky-500/15"] { background-color: #eef5fc !important; border-color: #c2daf2 !important; }
+[class~="text-sky-100"],
+[class~="text-sky-200"] { color: #1e3a8a !important; }
+[class~="bg-[#7e22ce]/10"],
+[class~="bg-indigo-500/25"] { background-color: transparent !important; }
+
+[class~="divide-white/10"] > :not([hidden]) ~ :not([hidden]),
+[class~="border-white/10"],
+[class~="border-white/15"],
+[class~="border-white/5"],
+[class~="border-[#C9A84C]/20"],
+[class~="border-[#C9A84C]/25"],
+[class~="border-[#C9A84C]/30"] {
+  border-color: var(--color-border) !important;
+}
+
+/* 6. Royal Maroon Protection (Footer & Dark Maroon CTA Banners stay High-Contrast Gold & Ivory) */
+footer [class~="text-[#C9A84C]"],
+[class~="bg-[#1A080C]"] [class~="text-[#C9A84C]"] { color: #c9a84c !important; }
 footer [class~="bg-[#C9A84C]"],
 [class~="bg-[#1A080C]"] [class~="bg-[#C9A84C]"] {
   background-color: #c9a84c !important;
   color: #1a080c !important;
 }
 footer [class~="bg-[#C9A84C]"] *,
-[class~="bg-[#1A080C]"] [class~="bg-[#C9A84C]"] * {
-  color: #1a080c !important;
-}
+[class~="bg-[#1A080C]"] [class~="bg-[#C9A84C]"] * { color: #1a080c !important; }
+footer [class~="border-[#C9A84C]/20"],
+footer [class~="border-[#C9A84C]/25"] { border-color: rgba(201, 168, 76, 0.28) !important; }
 
-/* Global Form Control Legibility & iOS No-Zoom Floor */
+/* 7. Form Controls & iOS No-Zoom Floor */
 input, select, textarea {
-  color: var(--color-text);
-  background-color: var(--color-surface);
+  color: var(--color-text) !important;
+  background-color: var(--color-surface) !important;
 }
 @media (max-width: 640px) {
   input, select, textarea { font-size: 16px !important; }
