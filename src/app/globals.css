@@ -271,5 +271,20 @@ input, select, textarea {
 @media print {
   html, body, main, section { background: #ffffff !important; color: #2e1f1a !important; }
   nav, footer, button { display: none !important; }
+}@keyframes mandala-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-mandala-slow {
+  animation: mandala-spin 90s linear infinite;
+  will-change: transform;
+}
+
+@keyframes crest-glow {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(201, 168, 76, 0.25)); }
+  50% { filter: drop-shadow(0 0 22px rgba(201, 168, 76, 0.55)); }
+}
+.animate-crest-glow {
+  animation: crest-glow 5s ease-in-out infinite;
 }
 /* END OF FILE */
