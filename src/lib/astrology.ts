@@ -433,7 +433,7 @@ export function calculateEnterpriseCompatibility(data: {
   return {
     score, maxScore: 36,
     status: score >= 28 ? "Excellent (Uttam Milan)" : score >= 21 ? "Very Good (Shubh Milan)" : score >= 18 ? "Acceptable (Madhyam)" : "Remedy Advised",
-    recommendation: `Ashtakoot score is ${score}/36 between ${bM.rasi} and ${gM.rasi}. ${bMang === gMang ? "Manglik status is balanced." : "Consult Acharya Shri Ravindra Shukla Shatri for Manglik Parihara."}`,
+    recommendation: `Ashtakoot score is ${score}/36 between ${bM.rasi} and ${gM.rasi}. ${bMang === gMang ? "Manglik status is balanced." : "Consult Acharya Shri Ravindra Shukla Shastri for Manglik Parihara."}`,
     boyChartData: { ascendantRashiIndex: boyChart.ascendant.rashiIndex, ascendantRasi: boyChart.ascendant.rasi, planets: boyChart.planets },
     girlChartData: { ascendantRashiIndex: girlChart.ascendant.rashiIndex, ascendantRasi: girlChart.ascendant.rasi, planets: girlChart.planets },
     boySummary: { name: data.boy.name, ascendant: boyChart.ascendant.rasi, moonSign: bM.rasi, nakshatra: boyChart.panchang.nakshatra, nadi: boyChart.panchang.nadi, manglik: bMang ? "Manglik" : "Non-Manglik" },
