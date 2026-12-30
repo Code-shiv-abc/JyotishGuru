@@ -181,7 +181,7 @@ export default function Footer() {
               {isHi ? "गोपनीयता नीति" : "Privacy Policy"}
             </Link>
             <Link href="/terms-of-service" className="hover:text-[#E6C56F] transition-colors">
-              {isHi ? "सेवा की शर्तें" : "Terms of Service"}
+              {isHi ? "सेवा की शर्तें" : "Terms of Service"}<Link href="/refund-policy" className="hover:text-[#E6C56F] transition-colors">{isHi ? "रिफंड नीति" : "Refund Policy"}</Link>
             </Link>
           </div>
         </div>
