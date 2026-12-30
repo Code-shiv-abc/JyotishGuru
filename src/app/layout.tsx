@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Outfit, Noto_Sans_Devanagari } from "next/font/google";
-import { SITE_URL } from "@/lib/constants";
+import {
+  SITE_URL,
+  BRAND_NAME,
+  ACHARYA_NAME,
+  CONTACT_EMAIL,
+  CONTACT_PHONE_E164,
+} from "@/lib/constants";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -34,41 +40,58 @@ const notoDevanagari = Noto_Sans_Devanagari({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Acharya Ravindra — Astro Vedam | Vedic Astrology, Panchang & Pan-India Pandit",
-    template: "%s | Acharya Ravindra — Astro Vedam",
+    default: `${BRAND_NAME} | ${ACHARYA_NAME} - Vedic Astrologer in Ayodhya Dham`,
+    template: `%s | ${BRAND_NAME}`,
   },
   description:
-    "Consult Acharya Shri Ravindra Shukla Shastri (Ayodhya Dham) for Parashari Janam Kundali, 36-Guna Matching, live Drik Panchang, Pan-India Doorstep Pandit & Online E-Puja worldwide.",
+    `Consult ${ACHARYA_NAME} from Ayodhya Dham, India for Janam Kundali, Ashtakoot Matching, Drik Panchang, Shubh Muhurat, Online E-Puja, Siddha Yantras, and Pan-India Doorstep Pandits.`,
   keywords: [
-    "Acharya Ravindra Astro Vedam", "Acharya Shri Ravindra Shukla Shastri",
-    "Vedic Astrology Ayodhya Dham", "Janam Kundali", "Kundali Matching",
-    "Book Pandit Pan India", "Online E-Puja NRI",
+    "Vedic Astrology",
+    "Astro Vedam",
+    "Ayodhya Dham",
+    ACHARYA_NAME,
+    "Janam Kundali",
+    "Kundali Matching",
+    "Online E-Puja",
+    "Book Pandit Pan-India",
   ],
+  alternates: { canonical: SITE_URL },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-192x192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512x512.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
-    title: "Acharya Ravindra — Astro Vedam | Vedic Astrology & Pan-India Pandit",
-    description: "Parashari Kundali, live Drik Panchang, Pan-India Doorstep Pandit & Live Online E-Puja by Acharya Shri Ravindra Shukla Shastri.",
+    title: `${BRAND_NAME} | ${ACHARYA_NAME}`,
+    description:
+      "Authentic Vedic Astrology, Drik Panchang, Online E-Puja, Siddha Yantras & Pan-India Doorstep Pandits from Ayodhya Dham.",
     url: SITE_URL,
-    siteName: "Acharya Ravindra — Astro Vedam",
+    siteName: BRAND_NAME,
     locale: "en_IN",
     type: "website",
   },
   manifest: "/manifest.webmanifest",
-  icons: {
-    icon: [
-      { url: "/favicon.ico" },
-      { url: "/icon-192x192.png", sizes: "192x192", type: "image/png" },
-    ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  appleWebApp: {
+    capable: true,
+    title: "Astro Vedam",
+    statusBarStyle: "default",
   },
-  appleWebApp: { capable: true, title: "Astro Vedam", statusBarStyle: "default" },
 };
 
-export const viewport = { themeColor: "#FBF6EC" };
+export const viewport = { themeColor: "#7A1F2B" };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${cormorantGaramond.variable} ${outfit.variable} ${notoDevanagari.variable} antialiased font-sans`}>
+      <body
+        className={`${cormorantGaramond.variable} ${outfit.variable} ${notoDevanagari.variable} antialiased font-sans`}
+      >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -78,21 +101,29 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 {
                   "@type": "LocalBusiness",
                   "@id": `${SITE_URL}/#organization`,
-                  "name": "Acharya Ravindra — Astro Vedam",
-                  "url": SITE_URL,
-                  "telephone": "+91-80091-24454",
-                  "email": "contact@jyotishguru.in",
-                  "areaServed": ["India", "United States", "United Kingdom", "United Arab Emirates", "Canada"],
-                  "address": { "@type": "PostalAddress", "addressLocality": "Ayodhya Dham", "addressRegion": "Uttar Pradesh", "addressCountry": "IN" },
+                  name: BRAND_NAME,
+                  url: SITE_URL,
+                  logo: `${SITE_URL}/logo-full.png`,
+                  image: `${SITE_URL}/logo-full.png`,
+                  telephone: CONTACT_PHONE_E164,
+                  email: CONTACT_EMAIL,
+                  priceRange: "₹500 - ₹51,000",
+                  address: {
+                    "@type": "PostalAddress",
+                    addressLocality: "Ayodhya Dham",
+                    addressRegion: "Uttar Pradesh",
+                    addressCountry: "IN",
+                  },
                 },
                 {
                   "@type": "Person",
                   "@id": `${SITE_URL}/#person`,
-                  "name": "Acharya Shri Ravindra Shukla Shastri",
-                  "jobTitle": "Vedic Astrologer & Dharma Shastri",
-                  "telephone": "+91-80091-24454",
-                  "url": `${SITE_URL}/about`,
-                  "worksFor": { "@id": `${SITE_URL}/#organization` },
+                  name: ACHARYA_NAME,
+                  jobTitle: "Vedic Astrologer & Shastri",
+                  image: `${SITE_URL}/logo-full.png`,
+                  telephone: CONTACT_PHONE_E164,
+                  url: `${SITE_URL}/about`,
+                  worksFor: { "@id": `${SITE_URL}/#organization` },
                 },
               ],
             }),
@@ -102,7 +133,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <ServiceWorkerRegister />
           <CustomCursor />
           <Navbar />
-          <main className="min-h-screen-dynamic pt-20 flex flex-col">{children}</main>
+          <main className="min-h-screen-dynamic pt-20 flex flex-col">
+            {children}
+          </main>
           <Footer />
           <MobileBottomNav />
           <InstallAppButton />
