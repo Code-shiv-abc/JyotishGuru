@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 :root {
-  /* Base Primitives */
   --ivory: #fbf6ec;
   --maroon: #7a1f2b;
   --saffron: #e8871e;
@@ -9,7 +8,6 @@
   --brown: #2e1f1a;
   --green: #2f6b4f;
 
-  /* Semantic Roles (Scalable Design System) */
   --color-bg: var(--ivory);
   --color-surface: #ffffff;
   --color-surface-tint: #f4ecdf;
@@ -44,7 +42,6 @@ body {
   max-width: 100vw;
 }
 
-/* Stops any wide decorative element from causing mobile horizontal scroll while preserving sticky tables */
 main {
   overflow-x: clip;
   width: 100%;
@@ -54,7 +51,6 @@ main {
   min-height: 100dvh;
 }
 
-/* Reusable Primary Action Component */
 .btn-primary {
   background: var(--color-action);
   color: var(--color-on-action);
@@ -86,11 +82,9 @@ textarea:focus-visible {
   color: transparent;
 }
 
-/* 1. Page Canvas & Alternating Heritage Surfaces */
+/* Legacy Dark-Theme Safety Net (for any untouched inner components) */
 [class~="bg-[#0D0B1A]"] { background-color: var(--color-bg) !important; }
 [class~="bg-[#1A1040]"] { background-color: var(--color-surface-tint) !important; }
-
-/* 2. Crisp Elevated White Cards & Modals */
 [class~="bg-[#1A1628]"],
 [class~="bg-[#1A1628]/40"],
 [class~="bg-[#1A1628]/50"],
@@ -104,157 +98,48 @@ textarea:focus-visible {
   border-color: var(--color-border) !important;
   box-shadow: 0 4px 20px rgba(46, 31, 26, 0.05);
 }
-
-/* 3. Sticky Navbar, Mobile Bottom Bar & Table Headers */
-[class~="bg-[#0D0B1A]/95"],
-[class~="bg-[#0D0B1A]/85"] {
-  background-color: rgba(255, 255, 255, 0.96) !important;
-  border-color: var(--color-border) !important;
-}
+[class~="bg-[#0D0B1A]/80"],
+[class~="bg-[#0D0B1A]/75"],
+[class~="bg-[#0D0B1A]/70"],
 [class~="bg-[#140E2F]"],
 [class~="bg-[#140E30]"],
 [class~="bg-[#1B1340]"] {
   background-color: var(--color-surface-tint) !important;
-}
-
-/* 4. Nested Inner Tiles & Subtle Panels */
-[class~="bg-[#0D0B1A]/80"],
-[class~="bg-[#0D0B1A]/75"],
-[class~="bg-[#0D0B1A]/70"],
-[class~="bg-black/30"],
-[class~="bg-black/35"],
-[class~="bg-black/40"],
-[class~="bg-white/5"],
-[class~="bg-white/10"] {
-  background-color: var(--color-surface-tint) !important;
   border-color: var(--color-border) !important;
 }
-
-/* 5. Daylight Gradients */
-[class~="from-[#1A1040]"],
-[class~="from-[#1A1338]"],
-[class~="from-[#1A1628]"],
-[class~="from-[#19113D]"],
-[class~="from-[#1B1242]"] { --tw-gradient-from: #ffffff !important; }
-[class~="via-[#140E30]"],
-[class~="via-[#130E2C]"],
-[class~="via-[#130E2E]"] { --tw-gradient-via: #fbf6ec !important; }
-[class~="to-[#0D0B1A]"],
-[class~="to-[#141029]"] { --tw-gradient-to: #f4ecdf !important; }
-
-/* 6. Primary Action Buttons — Saffron (#E8871E) with Deep Brown (#2E1F1A) Text (5.96:1 AA) */
-[class~="bg-[#C9A84C]"],
-[class~="bg-amber-500"],
-[class~="from-[#D8A94B]"],
-[class~="from-[#C9A84C]"] {
-  background-color: var(--color-action) !important;
-  background-image: none !important;
-  color: var(--color-on-action) !important;
-}
-[class~="bg-[#C9A84C]"]:hover,
-[class~="bg-amber-500"]:hover,
-[class~="from-[#D8A94B]"]:hover,
-[class~="from-[#C9A84C]"]:hover {
-  background-color: var(--color-action-hover) !important;
-}
-[class~="bg-[#C9A84C]"] *,
-[class~="bg-amber-500"] * {
-  color: var(--color-on-action) !important;
-}
-
-[class~="bg-[#C9A84C]/10"],
-[class~="bg-[#C9A84C]/15"],
-[class~="bg-[#C9A84C]/20"],
-[class~="bg-[#C9A84C]/25"],
-[class~="bg-amber-500/15"],
-[class~="bg-amber-500/20"] {
-  background-color: var(--color-brand-soft) !important;
-  border-color: #dfbfc4 !important;
-}
-
-/* 7. AAA Daylight Typography */
 [class~="text-[#E8E4F0]"],
-[class~="text-[#E8E4F0]/90"],
-[class~="text-amber-50"],
-[class~="text-amber-100"],
-[class~="text-amber-100/85"] { color: var(--color-text) !important; }
-
+[class~="text-[#E8E4F0]/90"] { color: var(--color-text) !important; }
 [class~="text-[#E8E4F0]/85"],
 [class~="text-[#E8E4F0]/80"],
 [class~="text-[#E8E4F0]/75"],
 [class~="text-[#E8E4F0]/70"],
 [class~="text-[#E8E4F0]/65"],
-[class~="text-[#E8E4F0]/60"],
-[class~="text-amber-200/75"],
-[class~="text-amber-200/80"] { color: var(--color-text-muted) !important; }
-
+[class~="text-[#E8E4F0]/60"] { color: var(--color-text-muted) !important; }
 [class~="text-[#C9A84C]"],
-[class~="text-[#C9A84C]/90"],
-[class~="text-[#E5C97B]"],
-[class~="text-[#F5E6BF]"],
-[class~="text-amber-200"],
-[class~="text-amber-300"],
-[class~="text-amber-400"] { color: var(--color-brand) !important; }
+[class~="text-[#C9A84C]/90"] { color: var(--color-brand) !important; }
 
-[class~="text-[#C9A84C]/80"],
-[class~="text-[#C9A84C]/85"],
-[class~="text-amber-300/75"],
-[class~="text-amber-300/80"] { color: var(--color-accent-text) !important; }
-
-/* 8. Semantic Status Tints (Tulsi Green & Alert Kumkum) */
-[class~="bg-[#101F1C]/90"],
-[class~="bg-[#12241E]"],
-[class~="bg-[#12221E]/80"],
-[class~="bg-[#15241F]/80"],
-[class~="bg-emerald-950/40"],
-[class~="bg-emerald-500/15"],
-[class~="bg-emerald-500/20"] {
-  background-color: var(--color-success-bg) !important;
-  border-color: #b7d9c7 !important;
+/* Royal Maroon Surface Protection (Footer & Dark Maroon CTA Banners keep Antique Gold) */
+footer [class~="text-[#C9A84C]"],
+[class~="bg-[#1A080C]"] [class~="text-[#C9A84C]"] {
+  color: #c9a84c !important;
 }
-[class~="text-emerald-100"],
-[class~="text-emerald-200"],
-[class~="text-emerald-300"],
-[class~="text-emerald-300/75"] { color: var(--color-success) !important; }
-
-[class~="bg-[#21121A]/90"],
-[class~="bg-[#24131B]/80"],
-[class~="bg-rose-950/40"],
-[class~="bg-rose-500/15"],
-[class~="bg-rose-500/20"] {
-  background-color: var(--color-error-bg) !important;
-  border-color: #efc2bf !important;
+footer [class~="bg-[#C9A84C]"],
+[class~="bg-[#1A080C]"] [class~="bg-[#C9A84C]"] {
+  background-color: #c9a84c !important;
+  color: #1a080c !important;
 }
-[class~="text-rose-100"],
-[class~="text-rose-200"],
-[class~="text-rose-300"],
-[class~="text-rose-300/75"] { color: var(--color-error) !important; }
+footer [class~="bg-[#C9A84C]"] *,
+[class~="bg-[#1A080C]"] [class~="bg-[#C9A84C]"] * {
+  color: #1a080c !important;
+}
 
-[class~="bg-[#211A14]/80"] { background-color: #fdf6e7 !important; border-color: #e6d2a2 !important; }
-[class~="bg-[#131B2E]/80"],
-[class~="bg-sky-500/15"] { background-color: #eef5fc !important; border-color: #c2daf2 !important; }
-[class~="text-sky-100"],
-[class~="text-sky-200"] { color: #1e3a8a !important; }
-[class~="bg-[#7e22ce]/10"],
-[class~="bg-indigo-500/25"] { background-color: transparent !important; }
-
-/* 9. Global Responsive Form Controls & Borders (Prevents iOS Safari Zoom Permanently) */
+/* Global Form Control Legibility & iOS No-Zoom Floor */
 input, select, textarea {
-  color: var(--color-text) !important;
-  background-color: var(--color-surface) !important;
+  color: var(--color-text);
+  background-color: var(--color-surface);
 }
 @media (max-width: 640px) {
   input, select, textarea { font-size: 16px !important; }
-}
-
-[class~="divide-white/10"] > :not([hidden]) ~ :not([hidden]),
-[class~="border-white/10"],
-[class~="border-white/15"],
-[class~="border-white/5"],
-[class~="border-[#C9A84C]/20"],
-[class~="border-[#C9A84C]/25"],
-[class~="border-[#C9A84C]/30"] {
-  border-color: var(--color-border) !important;
 }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -262,7 +147,10 @@ input, select, textarea {
 ::-webkit-scrollbar-thumb { background: #d5c5ae; border-radius: 9999px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {
