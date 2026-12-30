@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
+import { SITE_URL, BRAND_NAME, ACHARYA_NAME, CONTACT_PHONE_DISPLAY } from "@/lib/constants";
 
 export const runtime = "edge";
-export const alt = "JyotishGuru — Acharya Shri Ravindra Shukla Shastri | Vedic Astrologer in Ayodhya Dham";
+export const alt = `${BRAND_NAME} - ${ACHARYA_NAME} | Ayodhya Dham`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -10,40 +11,71 @@ export default async function Image() {
     (
       <div
         style={{
-          background: "#FBF6EC",
+          background: "#1A080C",
+          backgroundImage: "radial-gradient(circle at 50% 0%, #4A111A 0%, #1A080C 85%)",
           width: "100%",
           height: "100%",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          padding: "60px",
-          border: "12px solid #7A1F2B",
-          color: "#2E1F1A",
+          padding: "44px",
           fontFamily: "serif",
           textAlign: "center",
         }}
       >
-        <div style={{ fontSize: 22, letterSpacing: "0.22em", textTransform: "uppercase", color: "#855D14", marginBottom: 18 }}>
-          Sacred Vedic Astrology • Ayodhya Dham
-        </div>
-        <div style={{ fontSize: 78, fontWeight: "bold", color: "#2E1F1A", marginBottom: 12 }}>
-          JyotishGuru
-        </div>
-        <div style={{ fontSize: 38, color: "#7A1F2B", fontWeight: "bold", marginBottom: 24 }}>
-          Acharya Shri Ravindra Shukla Shastri
-        </div>
         <div
           style={{
-            fontSize: 22,
-            background: "#E8871E",
-            color: "#2E1F1A",
-            fontWeight: "bold",
-            padding: "12px 28px",
-            borderRadius: "999px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "100%",
+            height: "100%",
+            background: "#FBF6EC",
+            border: "4px solid #C9A84C",
+            borderRadius: "28px",
+            padding: "40px 56px",
           }}
         >
-          Drik Panchang • 24 Ekadashi • 16 Shodashvarga Kundali • +91 80091 24454
+          <img
+            src={`${SITE_URL}/logo-full.png`}
+            alt={BRAND_NAME}
+            width={220}
+            height={220}
+            style={{ objectFit: "contain", marginBottom: 16 }}
+          />
+          <div
+            style={{
+              fontSize: 42,
+              fontWeight: "bold",
+              color: "#7A1F2B",
+              marginBottom: 10,
+            }}
+          >
+            {ACHARYA_NAME}
+          </div>
+          <div
+            style={{
+              fontSize: 22,
+              color: "#4A362C",
+              marginBottom: 22,
+            }}
+          >
+            Ayodhya Dham • Serving Pan-India &amp; NRI Worldwide
+          </div>
+          <div
+            style={{
+              fontSize: 20,
+              background: "#7A1F2B",
+              color: "#F7ECD6",
+              fontWeight: "bold",
+              padding: "10px 26px",
+              borderRadius: "999px",
+            }}
+          >
+            Drik Panchang • Janam Kundali • Online E-Puja • Pan-India Pandit • {CONTACT_PHONE_DISPLAY}
+          </div>
         </div>
       </div>
     ),
