@@ -1,4 +1,3 @@
-// src/lib/blog-data.ts
 export interface BlogPost {
   slug: string;
   title: string;
@@ -18,21 +17,21 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "October 24, 2026",
     readTime: "6 Min Read",
     category: "Planetary Transits",
-    author: "Acharya Shri Ravindra Shukla Shatri",
+    author: "Acharya Shri Ravindra Shukla Shastri",
     sections: [
       {
         heading: "1. What Is Shani Sade Sati in Classical Parashari Jyotish?",
         paragraphs: [
           "In Vedic Astrology, Sade Sati refers to the seven-and-a-half-year period during which transiting Saturn (Shani Deva) moves through the 12th, 1st (Janma Rashi), and 2nd houses relative to your natal Moon sign (Chandra Rashi). Because Saturn takes approximately 2.5 years to traverse a single zodiac sign, its passage across these three contiguous signs spans 7.5 years.",
-          "Contrary to popular fear-mongering, Shani is not a malevolent force; in the Brihat Parashara Hora Shastra, Saturn is revered as the Dharmaraja—the impartial magistrate of Karma. When Saturn transits near the Moon, it removes illusions, tests emotional resilience, and rewards disciplined effort, ethical integrity, and humility.",
+          "Contrary to popular fear-mongering, Shani is not a malevolent force; in the Brihat Parashara Hora Shastra, Saturn is revered as the Dharmaraja, the impartial magistrate of Karma. When Saturn transits near the Moon, it removes illusions, tests emotional resilience, and rewards disciplined effort, ethical integrity, and humility.",
         ],
       },
       {
         heading: "2. The Three Phases (Dhaiyas) of Sade Sati",
         paragraphs: [
-          "The First Phase (Rising Phase — 12th from Moon) prompts restructuring of finances, sleep patterns, and long-term obligations while clearing out unproductive habits.",
-          "The Second Phase (Peak Phase — 1st Over Natal Moon) directly influences mental outlook, responsibility, and physical stamina, demanding patience and structured daily routines.",
-          "The Third Phase (Setting Phase — 2nd from Moon) consolidates lessons around family responsibilities, speech, and wealth preservation, often leaving the native wiser and more established before Saturn exits.",
+          "The First Phase (Rising Phase - 12th from Moon) prompts restructuring of finances, sleep patterns, and long-term obligations while clearing out unproductive habits.",
+          "The Second Phase (Peak Phase - 1st Over Natal Moon) directly influences mental outlook, responsibility, and physical stamina, demanding patience and structured daily routines.",
+          "The Third Phase (Setting Phase - 2nd from Moon) consolidates lessons around family responsibilities, speech, and wealth preservation, often leaving the native wiser and more established before Saturn exits.",
         ],
       },
       {
@@ -50,12 +49,12 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "October 12, 2026",
     readTime: "5 Min Read",
     category: "Astrology Basics",
-    author: "Acharya Shri Ravindra Shukla Shatri",
+    author: "Acharya Shri Ravindra Shukla Shastri",
     sections: [
       {
         heading: "1. Graha Means 'That Which Seizes or Influences Consciousness'",
         paragraphs: [
-          "In Sanskrit, the word Graha denotes a cosmic force receptor that reflects specific karmic tendencies (Samskaras) at the moment of birth. The Navagrahas comprise Surya (Sun — Soul & Authority), Chandra (Moon — Mind & Emotion), Mangal (Mars — Energy & Courage), Budha (Mercury — Intellect & Speech), Guru (Jupiter — Wisdom & Grace), Shukra (Venus — Harmony & Devotion), Shani (Saturn — Discipline & Longevity), and the Chaya Grahas Rahu and Ketu.",
+          "In Sanskrit, the word Graha denotes a cosmic force receptor that reflects specific karmic tendencies (Samskaras) at the moment of birth. The Navagrahas comprise Surya (Sun - Soul & Authority), Chandra (Moon - Mind & Emotion), Mangal (Mars - Energy & Courage), Budha (Mercury - Intellect & Speech), Guru (Jupiter - Wisdom & Grace), Shukra (Venus - Harmony & Devotion), Shani (Saturn - Discipline & Longevity), and the Chaya Grahas Rahu and Ketu.",
         ],
       },
       {
@@ -73,7 +72,7 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "September 28, 2026",
     readTime: "7 Min Read",
     category: "Vedic Remedies",
-    author: "Acharya Shri Ravindra Shukla Shatri",
+    author: "Acharya Shri Ravindra Shukla Shastri",
     sections: [
       {
         heading: "1. Why Wearing a Gemstone by Moon Sign Alone Is Dangerous",
@@ -84,7 +83,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "2. The Golden Rule: Strengthen the Trikona Lords (1st, 5th & 9th Houses)",
         paragraphs: [
-          "Authentic Ratna Shastra prescribes gemstones exclusively for functional benefics—primarily the Lord of the 1st House (Life Stone), the Lord of the 5th House (Intelligence & Purva Punya Stone), and the Lord of the 9th House (Bhagya / Fortune Stone), after verifying their placement in the Navamsha and Shadbala tables.",
+          "Authentic Ratna Shastra prescribes gemstones exclusively for functional benefics - primarily the Lord of the 1st House (Life Stone), the Lord of the 5th House (Intelligence & Purva Punya Stone), and the Lord of the 9th House (Bhagya / Fortune Stone), after verifying their placement in the Navamsha and Shadbala tables.",
         ],
       },
     ],
@@ -92,11 +91,11 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "mangal-dosha-myths-and-realities",
     title: "Mangal Dosha (Kuja Dosha) in Kundali Matching: Classical Truths & Cancellations",
-    excerpt: "Demystifying Manglik Dosha in marriage compatibility—why over 60% of technical Manglik placements are naturally cancelled in the birth chart.",
+    excerpt: "Demystifying Manglik Dosha in marriage compatibility - why over 60% of technical Manglik placements are naturally cancelled in the birth chart.",
     date: "September 15, 2026",
     readTime: "6 Min Read",
     category: "Kundali Matching",
-    author: "Acharya Shri Ravindra Shukla Shatri",
+    author: "Acharya Shri Ravindra Shukla Shastri",
     sections: [
       {
         heading: "1. How Mangal Dosha Forms in a Birth Chart",
@@ -113,3 +112,4 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
 ];
+// END OF FILE
